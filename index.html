@@ -36,26 +36,48 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #555;backgroun
 <p>Last Score: <b id="lastScore">No test yet</b> | Best: <b id="bestScore">0</b> / 400 | Tests: <b id="testCount">0</b></p>
 <p id="progressText">Start your first test today. 250 → 300 → 400 small small.</p>
 </div>
+
+<div class="card" style="border:2px solid #FACC15">
+<b>🎯 Choose Your Future Career - 3 Tracks</b>
+<p>Press your dream, CBT go give you only subjects for that career.</p>
+<button class="btn green" onclick="startTrack('Medicine')">🩺 MEDICINE TRACK - English, Maths, Physics, Chemistry, Biology</button>
+<button class="btn gold" onclick="startTrack('Engineering')">⚙️ ENGINEERING TRACK - English, Maths, Physics, Chemistry, Further Maths</button>
+<button class="btn purple" onclick="startTrack('Computer')">💻 COMPUTER SCIENCE TRACK - English, Maths, Physics, Chemistry, ICT</button>
+</div>
+
 <div class="card">
-<b>🎯 Choose Exam</b>
+<b>🎯 Choose Exam - JAMB (Timed)</b>
 <button class="btn blue" onclick="startExam('JAMB','English')">📘 JAMB ENGLISH - 20 Qs</button>
 <button class="btn green" onclick="startExam('JAMB','Maths')">📗 JAMB MATHS - 20 Qs</button>
 <button class="btn purple" onclick="startExam('JAMB','Physics')">⚡ JAMB PHYSICS - 20 Qs</button>
 <button class="btn gold" onclick="startExam('JAMB','Chemistry')">🧪 JAMB CHEMISTRY - 20 Qs</button>
 <button class="btn blue" onclick="startExam('JAMB','Biology')">🧬 JAMB BIOLOGY - 20 Qs</button>
+<button class="btn dark" onclick="startExam('JAMB','FurtherMaths')">📐 JAMB FURTHER MATHS</button>
+<button class="btn dark" onclick="startExam('JAMB','ICT')">💻 JAMB ICT / COMPUTER</button>
+<button class="btn dark" onclick="startExam('JAMB','Agric')">🌾 JAMB AGRIC SCIENCE</button>
+<button class="btn dark" onclick="startExam('JAMB','Geography')">🌍 JAMB GEOGRAPHY</button>
+<button class="btn dark" onclick="startExam('JAMB','Economics')">💰 JAMB ECONOMICS</button>
 <button class="btn dark" onclick="startExam('JAMB','Mixed')">🔥 JAMB MIXED - 40 Qs • 40 mins - LIKE REAL JAMB</button>
 </div>
 <div class="card">
-<b>📚 WAEC / NECO Study Mode - No Timer, AI go explain</b>
+<b>📚 WAEC / NECO Study Mode - No Timer, AI go explain - ALL 10 SUBJECTS</b>
 <button class="btn dark" onclick="startExam('WAEC','English')">WAEC English</button>
 <button class="btn dark" onclick="startExam('WAEC','Maths')">WAEC Maths</button>
+<button class="btn dark" onclick="startExam('WAEC','Physics')">WAEC Physics</button>
+<button class="btn dark" onclick="startExam('WAEC','Chemistry')">WAEC Chemistry</button>
 <button class="btn dark" onclick="startExam('WAEC','Biology')">WAEC Biology</button>
+<button class="btn dark" onclick="startExam('WAEC','FurtherMaths')">WAEC Further Maths</button>
+<button class="btn dark" onclick="startExam('WAEC','ICT')">WAEC ICT / Computer</button>
+<button class="btn dark" onclick="startExam('WAEC','Agric')">WAEC Agric Science</button>
+<button class="btn dark" onclick="startExam('WAEC','Geography')">WAEC Geography</button>
+<button class="btn dark" onclick="startExam('WAEC','Economics')">WAEC Economics</button>
 </div>
 <div class="card">
-<b>🧠 AI Teacher</b>
-<input id="aiQ" placeholder="E.g What is photosynthesis?">
+<b>🧠 AI Teacher - REAL AI, Ask ANY Question</b>
+<p>Ask like you ask me: What bone is in human arm? Explain photosynthesis? Explain quadratic?</p>
+<input id="aiQ" placeholder="E.g What bone is in human arm?">
 <button class="btn purple" onclick="askAI()">ASK AI TEACHER</button>
-<p id="aiAnswer" style="background:#0B1220;padding:12px;border-radius:12px"></p>
+<p id="aiAnswer" style="background:#0B1220;padding:12px;border-radius:12px">Ask me anything, I go answer like real teacher.</p>
 </div>
 </div>
 
@@ -146,16 +168,90 @@ Biology:[
 {q:"Universal donor?",o:["AB","O","A","B"],a:1,e:"O."},
 {q:"RBC function?",o:["Fight disease","Carry oxygen","Clot blood","Produce hormones"],a:1,e:"Carry oxygen."},
 {q:"Photosynthesis produces?",o:["CO2+Water","Glucose+Oxygen","Nitrogen+Oxygen","Energy only"],a:1,e:"Glucose + Oxygen."},
-{q:"Mammal?",o:["Shark","Whale","Lizard","Frog"],a:1,e:"Whale."}
+{q:"Mammal?",o:["Shark","Whale","Lizard","Frog"],a:1,e:"Whale."},
+{q:"What bone is in human arm? (bone stick)",o:["Humerus","Femur","Tibia","Skull"],a:0,e:"Humerus na the long bone stick for upper arm. Radius + Ulna for lower arm."},
+{q:"Longest bone in body?",o:["Humerus","Femur","Tibia","Ulna"],a:1,e:"Femur = thigh bone, longest."},
+{q:"Smallest bone?",o:["Stapes","Femur","Humerus","Skull"],a:0,e:"Stapes for ear, smallest."}
+],
+FurtherMaths:[
+{q:"If y = x², dy/dx = ?",o:["x","2x","x²","2"],a:1,e:"Derivative of x² = 2x."},
+{q:"What is 5! ?",o:["20","60","120","25"],a:2,e:"5! = 5x4x3x2x1=120."},
+{q:"sin 90° = ?",o:["0","1","-1","0.5"],a:1,e:"sin 90 = 1."},
+{q:"cos 0° = ?",o:["0","1","-1","0.5"],a:1,e:"cos 0 = 1."},
+{q:"Log 100 base 10 = ?",o:["1","2","10","100"],a:1,e:"10²=100, so log=2."},
+{q:"If A={1,2}, B={2,3}, A∩B = ?",o:["{1}","{2}","{1,2,3}","{}"],a:1,e:"Common = {2}."},
+{q:"i² = ?",o:["1","-1","i","0"],a:1,e:"i² = -1, imaginary."},
+{q:"Sum of 1+2+3+...+10 = ?",o:["50","55","45","60"],a:1,e:"n(n+1)/2 = 10x11/2=55."},
+{q:"Matrix 2x2 determinant |2 0; 0 3| = ?",o:["5","6","0","1"],a:1,e:"2x3 - 0 = 6."},
+{q:"Binomial (a+b)² = ?",o:["a²+b²","a²+2ab+b²","a²-2ab+b²","a²+b"],a:1,e:"(a+b)² = a²+2ab+b²."}
+],
+ICT:[
+{q:"What does CPU stand for?",o:["Central Processing Unit","Computer Personal Unit","Central Program Unit","Central Power Unit"],a:0,e:"CPU = Central Processing Unit. Brain of computer."},
+{q:"Which is input device?",o:["Monitor","Printer","Keyboard","Speaker"],a:2,e:"Keyboard na input."},
+{q:"What is 1KB?",o:["1000 bytes","1024 bytes","100 bytes","1024 bits"],a:1,e:"1KB = 1024 bytes."},
+{q:"Full meaning of ICT?",o:["Information and Communication Technology","Internet and Computer Technology","Information Computer Training","Internet Communication Tool"],a:0,e:"ICT = Information and Communication Technology."},
+{q:"Which stores data permanently?",o:["RAM","ROM","Cache","Register"],a:1,e:"ROM stores permanently, RAM forgets."},
+{q:"What is software?",o:["Physical parts","Programs that run computer","Keyboard","Monitor"],a:1,e:"Software = programs."},
+{q:"Which is browser?",o:["Chrome","Word","Excel","Paint"],a:0,e:"Chrome na browser."},
+{q:"Binary of 5?",o:["101","110","100","111"],a:0,e:"5 = 101."},
+{q:"What is URL?",o:["Uniform Resource Locator","Universal Record Link","Uniform Record Locator","Universal Resource Link"],a:0,e:"URL = Uniform Resource Locator."},
+{q:"Which is output device?",o:["Mouse","Keyboard","Monitor","Scanner"],a:2,e:"Monitor show output."}
+],
+Agric:[
+{q:"Best soil for farming?",o:["Sandy","Clay","Loamy","Rocky"],a:2,e:"Loamy soil best, get water + air + nutrients."},
+{q:"Photosynthesis helps plant to?",o:["Make food","Sleep","Drink","Grow root only"],a:0,e:"Make food."},
+{q:"Which animal gives milk?",o:["Goat","Dog","Cat","Lion"],a:0,e:"Goat gives milk."},
+{q:"Fertilizer provides?",o:["Water","Nutrients","Air","Sunlight"],a:1,e:"Fertilizer gives nutrients like NPK."},
+{q:"Which is cereal crop?",o:["Maize","Yam","Cassava","Cocoa"],a:0,e:"Maize na cereal."},
+{q:"Young cow is called?",o:["Calf","Lamb","Kid","Puppy"],a:0,e:"Calf = young cow."},
+{q:"Crop rotation means?",o:["Plant same crop","Change crop each season","No planting","Water only"],a:1,e:"Change crop to keep soil fertile."},
+{q:"Which is legume?",o:["Beans","Maize","Rice","Yam"],a:0,e:"Beans na legume, fixes nitrogen."},
+{q:"Erosion is caused by?",o:["Water + Wind","Sun only","Moon","Animals only"],a:0,e:"Water and wind wash soil."},
+{q:"Poultry means?",o:["Fish farming","Chicken farming","Goat farming","Pig farming"],a:1,e:"Poultry = chicken, duck."}
+],
+Geography:[
+{q:"Capital of Nigeria?",o:["Lagos","Abuja","Kano","Ibadan"],a:1,e:"Abuja."},
+{q:"Longest river in Africa?",o:["Niger","Congo","Nile","Zambezi"],a:2,e:"Nile longest."},
+{q:"Which is desert in Africa?",o:["Sahara","Gobi","Kalahari only","Atacama"],a:0,e:"Sahara largest desert."},
+{q:"Earth rotates on?",o:["Axis","Orbit","Moon","Sun"],a:0,e:"Earth rotates on axis, causes day/night."},
+{q:"Season with rain in Nigeria?",o:["Harmattan","Dry season","Rainy season","Winter"],a:2,e:"Rainy season."},
+{q:"Compass shows?",o:["Time","Direction","Temperature","Height"],a:1,e:"Compass shows direction."},
+{q:"Latitude 0° is called?",o:["Equator","Tropic","Pole","Meridian"],a:0,e:"Equator = 0°."},
+{q:"Which rock is formed from magma?",o:["Sedimentary","Igneous","Metamorphic","Sand"],a:1,e:"Igneous from magma."},
+{q:"Highest mountain in Africa?",o:["Kilimanjaro","Everest","Olumo","Obudu"],a:0,e:"Kilimanjaro."},
+{q:"Map scale shows?",o:["Distance","Colour","Height","Time"],a:0,e:"Scale shows real distance."}
+],
+Economics:[
+{q:"What is demand?",o:["Want + ability to pay","Want only","Supply only","Price only"],a:0,e:"Demand = want + ability to pay."},
+{q:"If price goes up, demand usually?",o:["Goes up","Goes down","Same","Disappears"],a:1,e:"Price up, demand down."},
+{q:"Scarcity means?",o:["Plenty","Limited resources, unlimited wants","No wants","Free goods"],a:1,e:"Scarcity = limited resources."},
+{q:"Which is factor of production?",o:["Land","Money only","Price","Demand"],a:0,e:"Land, Labour, Capital, Entrepreneur."},
+{q:"Money used to buy goods is?",o:["Medium of exchange","Store only","Gift","Tax"],a:0,e:"Money = medium of exchange."},
+{q:"Inflation means?",o:["Prices falling","Prices rising generally","No price","Stable price"],a:1,e:"Inflation = general price rise."},
+{q:"Unemployment means?",o:["Working","Willing to work but no job","Retired","Student"],a:1,e:"Willing but no job."},
+{q:"Budget means?",o:["Plan of income and spending","Tax only","Bank only","Saving only"],a:0,e:"Budget = plan."},
+{q:"Profit = ?",o:["Revenue - Cost","Cost - Revenue","Price + Cost","Revenue + Cost"],a:0,e:"Profit = Revenue - Cost."},
+{q:"Central Bank of Nigeria controls?",o:["Schools","Money supply","Farms","Churches"],a:1,e:"CBN controls money."}
 ]
 };
-let cur=[], ans=[], idx=0, mode='JAMB', subj='', timerInt=null, timeLeft=0, lastSubj='';
+let cur=[], ans=[], idx=0, mode='JAMB', subj='', timerInt=null, timeLeft=0, lastSubj='', lastMode='JAMB';
 function saveName(){let n=document.getElementById('studentName').value.trim(); if(!n) return alert('Put name'); localStorage.setItem('cbt_name',n); document.getElementById('userNameDisplay').innerText=n;}
 let sn=localStorage.getItem('cbt_name'); if(sn){document.getElementById('userNameDisplay').innerText=sn; document.getElementById('studentName').value=sn;}
 function loadP(){document.getElementById('lastScore').innerText=localStorage.getItem('cbt_last')||'No test yet'; document.getElementById('bestScore').innerText=localStorage.getItem('cbt_best')||0; document.getElementById('testCount').innerText=localStorage.getItem('cbt_count')||0;}
 loadP();
 function shuffle(a){return a.sort(()=>Math.random()-0.5);}
-function startExam(m,s){mode=m; subj=s; lastSubj=s; let pool=[]; if(s==='Mixed'){['English','Maths','Physics','Chemistry','Biology'].forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,8))});} else {pool=shuffle([...QUESTIONS[s]]).slice(0,10); if(m==='JAMB') pool=pool.concat(shuffle([...QUESTIONS[s]]).slice(0,10));} cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText=m+' - '+s; timeLeft=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; if(m==='WAEC') document.getElementById('timer').innerText='STUDY'; else startTimer(); renderQ();}
+function startTrack(track){
+  let subs=[];
+  if(track==='Medicine') subs=['English','Maths','Physics','Chemistry','Biology'];
+  if(track==='Engineering') subs=['English','Maths','Physics','Chemistry','FurtherMaths'];
+  if(track==='Computer') subs=['English','Maths','Physics','Chemistry','ICT'];
+  mode='JAMB'; subj=track+' TRACK'; lastSubj=subj; lastMode='TRACK';
+  let pool=[];
+  subs.forEach(k=>{ pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,8)); });
+  cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0;
+  document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText='JAMB - '+subj; timeLeft=40*60; startTimer(); renderQ();
+}
+function startExam(m,s){mode=m; subj=s; lastSubj=s; lastMode=m; let pool=[]; if(s==='Mixed'){['English','Maths','Physics','Chemistry','Biology','FurtherMaths','ICT','Agric','Geography','Economics'].forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,4))});} else {pool=shuffle([...QUESTIONS[s]]).slice(0,10); if(m==='JAMB') pool=pool.concat(shuffle([...QUESTIONS[s]]).slice(0,10));} cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText=m+' - '+s; timeLeft=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; if(m==='WAEC') document.getElementById('timer').innerText='STUDY'; else startTimer(); renderQ();}
 function startTimer(){clearInterval(timerInt); timerInt=setInterval(()=>{timeLeft--; let mm=Math.floor(timeLeft/60); let ss=timeLeft%60; document.getElementById('timer').innerText=mm+':'+(ss<10?'0':'')+ss; if(timeLeft<=0){clearInterval(timerInt); submitExam();}},1000);}
 function renderQ(){let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length; document.getElementById('questionText').innerText=q.q; let h=''; q.o.forEach((o,i)=>{let c='opt'; if(ans[idx]===i) c+=' selected'; h+='<div class="'+c+'" onclick="pick('+i+')">'+['A','B','C','D'][i]+'. '+o+'</div>'}); document.getElementById('options').innerHTML=h; document.getElementById('explainBox').style.display='none'; if(mode==='WAEC'&&ans[idx]!==-1) showExp(); let nav=''; cur.forEach((_,i)=>{let c=''; if(ans[i]!==-1) c+=' done'; nav+='<button class="'+c+'" onclick="goQ('+i+')">'+(i+1)+'</button>'}); document.getElementById('qnav').innerHTML=nav; document.getElementById('nextBtn').style.display=idx===cur.length-1?'none':'block'; document.getElementById('submitBtn').style.display=idx===cur.length-1?'block':'none';}
 function pick(i){ans[idx]=i; if(mode==='WAEC') showExp(); renderQ();}
@@ -164,9 +260,25 @@ function goQ(i){idx=i; renderQ();}
 function nextQ(){if(idx<cur.length-1){idx++; renderQ();}}
 function quitExam(){clearInterval(timerInt); document.getElementById('exam').classList.add('hidden'); showHome();}
 function showHome(){document.getElementById('home').classList.remove('hidden'); document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); loadP();}
-function submitExam(){clearInterval(timerInt); let correct=0; cur.forEach((q,i)=>{if(ans[i]===q.a) correct++;}); let total=cur.length; let disp=subj==='Mixed'?Math.round(correct/total*400):Math.round(correct/total*100); let tot=subj==='Mixed'?400:100; document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.remove('hidden'); document.getElementById('finalScore').innerText=disp+' / '+tot; document.getElementById('correctCount').innerText=correct; document.getElementById('wrongCount').innerText=total-correct; let msg=disp>=80?'🔥 CHAMPION! You ready for JAMB!':disp>=60?'💪 Good! Do again tomorrow, you go enter 80+':disp>=40?'📚 You try, read AI explanations below, retry.':'❤️ No give up. Do Study Mode first.'; document.getElementById('finalMsg').innerText=msg; if(subj==='Mixed'){localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp);} localStorage.setItem('cbt_count',parseInt(localStorage.getItem('cbt_count')||0)+1); let rev='<h3>📖 Review</h3>'; cur.forEach((q,i)=>{let y=ans[i]; let ok=y===q.a; rev+='<div style="background:#0B1220;padding:12px;border-radius:12px;margin:8px 0"><b>Q'+(i+1)+': '+q.q+'</b><br>Your: '+(y===-1?'No answer':q.o[y])+' '+(ok?'✅':'❌')+'<br>Correct: '+q.o[q.a]+'<br>🧠 '+q.e+'</div>'}); document.getElementById('review').innerHTML=rev; loadP();}
-function retrySame(){startExam(mode,lastSubj);}
-function askAI(){let q=document.getElementById('aiQ').value.toLowerCase(); let a=document.getElementById('aiAnswer'); if(!q){a.innerText='Type question'; return;} a.innerText='AI dey think...'; setTimeout(()=>{if(q.includes('photo')) a.innerHTML='<b>Photosynthesis:</b> Plant use sunlight + water + CO2 to make food + oxygen. For leaf, inside chloroplast.'; else if(q.includes('quad')) a.innerHTML='<b>Quadratic:</b> ax²+bx+c=0. Formula x = [-b ± √(b²-4ac)]/2a'; else if(q.includes('force')) a.innerHTML='<b>Force:</b> F=ma. Unit Newton.'; else if(q.includes('dna')) a.innerHTML='<b>DNA:</b> Deoxyribonucleic Acid - code for your body.'; else a.innerHTML='Try: Photosynthesis, Quadratic, Force, DNA. Full AI go come Version 2.';},800);}
+function submitExam(){clearInterval(timerInt); let correct=0; cur.forEach((q,i)=>{if(ans[i]===q.a) correct++;}); let total=cur.length; let isMixed=(subj==='Mixed' || subj.includes('TRACK')); let disp=isMixed?Math.round(correct/total*400):Math.round(correct/total*100); let tot=isMixed?400:100; document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.remove('hidden'); document.getElementById('finalScore').innerText=disp+' / '+tot; document.getElementById('correctCount').innerText=correct; document.getElementById('wrongCount').innerText=total-correct; let msg=disp>=80||(isMixed&&disp>=300)?'🔥 CHAMPION! You ready for JAMB!':disp>=60?'💪 Good! Do again tomorrow, you go enter 80+':disp>=40?'📚 You try, read AI explanations below, retry.':'❤️ No give up. Do Study Mode first.'; document.getElementById('finalMsg').innerText=msg; if(isMixed){localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp);} localStorage.setItem('cbt_count',parseInt(localStorage.getItem('cbt_count')||0)+1); let rev='<h3>📖 Review</h3>'; cur.forEach((q,i)=>{let y=ans[i]; let ok=y===q.a; rev+='<div style="background:#0B1220;padding:12px;border-radius:12px;margin:8px 0"><b>Q'+(i+1)+': '+q.q+'</b><br>Your: '+(y===-1?'No answer':q.o[y])+' '+(ok?'✅':'❌')+'<br>Correct: '+q.o[q.a]+'<br>🧠 '+q.e+'</div>'}); document.getElementById('review').innerHTML=rev; loadP();}
+function retrySame(){ if(lastMode==='TRACK'){ let t=lastSubj.includes('Medicine')?'Medicine':lastSubj.includes('Engineering')?'Engineering':'Computer'; startTrack(t); } else startExam(mode,lastSubj); }
+
+// ===== REAL AI - NO KEY NEEDED - ALREADY INSIDE - ANSWERS ANY QUESTION =====
+async function askAI(){
+  let q=document.getElementById('aiQ').value.trim();
+  let a=document.getElementById('aiAnswer');
+  if(!q){a.innerText='Type question first'; return;}
+  a.innerHTML='🧠 Real AI dey think... wait small...';
+  try{
+    let prompt="You are a friendly Nigerian teacher for WAEC, NECO, JAMB student. Explain simply in Pidgin + simple English, with example, like teaching a 16 year old who wants to pass once and enter university. Question: "+q;
+    let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+    let text=await res.text();
+    if(!text || text.length<10) throw new Error("empty");
+    a.innerHTML="<b>🧠 Real AI Teacher:</b><br><br>"+text.replace(/\n/g,"<br>");
+  }catch(e){
+    a.innerHTML='❌ Network wahala. Check data and try again.';
+  }
+}
 </script>
 </body>
 </html>
