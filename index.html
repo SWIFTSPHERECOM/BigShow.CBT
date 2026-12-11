@@ -18,6 +18,8 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 .qnav{display:flex;flex-wrap:wrap;gap:6px}
 .qnav button{width:38px;height:38px;border-radius:50%;border:1px solid #555;background:#1F2937;color:#fff;font-weight:800}
 .qnav button.done{background:#22C55E;color:#000}
+.voiceBar{display:flex;gap:8px}
+.voiceBar button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -37,10 +39,9 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <p>Saved Notes Offline: <b id="savedCount">0</b></p>
 </div>
 
-<!-- READ ONLINE + DOWNLOAD OFFLINE -->
 <div class="card" style="border:2px solid #22C55E">
-<b>📖 READ ONLINE - AI Pick Topic, You Read, Download To Read Offline</b>
-<p>1. Pick Subject. 2. AI pick hot topic. 3. Read OR Download to read offline. 4. Press DONE. 5. Answer Question or Read More.</p>
+<b>📖 READ ONLINE + 🔊 VOICE READER - AI Pick Topic, You Read OR Listen</b>
+<p>1. Pick Subject. 2. AI pick hot topic. 3. Read OR Listen OR Download. 4. Press DONE. 5. Answer Question or Read More.</p>
 <label>Pick Subject Only:</label>
 <select id="readSubject">
 <option value="Physics">⚡ Physics</option>
@@ -56,7 +57,17 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 </select>
 <button class="btn green" onclick="aiPickTopic()">🤖 AI PICK TOPIC FOR ME - I WANT READ</button>
 <div id="lessonBox" style="background:#0B1220;padding:14px;border-radius:12px;margin-top:12px;display:none"></div>
-<button class="btn blue" id="downloadBtn" style="display:none" onclick="downloadLesson()">⬇️ DOWNLOAD THIS NOTE TO READ OFFLINE - NO DATA NEEDED</button>
+<div class="voiceBar" id="voiceBar" style="display:none;margin-top:10px">
+<button style="background:#22C55E" onclick="speakLesson()">🔊 READ ALOUD FOR ME</button>
+<button style="background:#EF4444;color:#fff" onclick="stopVoice()">⏹️ STOP VOICE</button>
+</div>
+<label style="display:block;margin-top:8px">Voice Speed:</label>
+<select id="voiceSpeed">
+<option value="0.8">🐢 Slow - Easy to understand</option>
+<option value="1" selected>▶️ Normal</option>
+<option value="1.2">🐇 Fast</option>
+</select>
+<button class="btn blue" id="downloadBtn" style="display:none" onclick="downloadLesson()">⬇️ DOWNLOAD THIS NOTE TO READ OFFLINE</button>
 <button class="btn dark" id="saveBtn" style="display:none" onclick="saveLessonOffline()">💾 SAVE INSIDE APP - READ LATER OFFLINE</button>
 <div id="savedList" style="margin-top:10px"></div>
 <button class="btn gold" id="doneBtn" style="display:none" onclick="doneReading()">✅ DONE - I DON READ FINISH</button>
@@ -75,7 +86,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <button class="btn purple" onclick="startTrack('Computer')">💻 COMPUTER SCIENCE TRACK</button>
 </div>
 <div class="card">
-<b>🎯 Choose Exam - JAMB (Timed)</b>
+<b>🎯 Choose Exam - JAMB (Timed) - NO VOICE HERE, LIKE REAL EXAM</b>
 <button class="btn blue" onclick="startExam('JAMB','English')">📘 JAMB ENGLISH</button>
 <button class="btn green" onclick="startExam('JAMB','Maths')">📗 JAMB MATHS</button>
 <button class="btn purple" onclick="startExam('JAMB','Physics')">⚡ JAMB PHYSICS</button>
@@ -102,13 +113,18 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <button class="btn dark" onclick="startExam('WAEC','Economics')">WAEC Economics</button>
 </div>
 <div class="card">
-<b>🧠 AI Teacher - Ask ANY Question</b>
+<b>🧠 AI Teacher - Ask ANY Question + 🔊 Listen</b>
 <input id="aiQ" placeholder="E.g What bone is in human arm?">
 <button class="btn purple" onclick="askAI()">ASK AI TEACHER</button>
 <p id="aiAnswer" style="background:#0B1220;padding:12px;border-radius:12px">Ask me anything.</p>
+<div class="voiceBar">
+<button style="background:#22C55E" onclick="speakText(document.getElementById('aiAnswer').innerText)">🔊 HEAR AI ANSWER</button>
+<button style="background:#EF4444;color:#fff" onclick="stopVoice()">⏹️ STOP</button>
+</div>
 </div>
 </div>
 
+<!-- EXAM - NO VOICE HERE -->
 <div id="exam" class="card hidden">
 <div style="display:flex;justify-content:space-between"><span id="examTitle">JAMB</span><span class="timer" id="timer">20:00</span></div>
 <p id="qCount"></p>
@@ -132,11 +148,24 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 </div>
 
 <script>
+function speakText(text){
+  if(!text) return;
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  let clean = text.replace(/<[^>]*>/g," ").replace(/[🧠📖✅🔥💪📚❤️🎉🤖⬇️💾]/g," ").substring(0,4000);
+  let u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'en-NG'; u.rate = parseFloat(document.getElementById('voiceSpeed') ? document.getElementById('voiceSpeed').value : 1);
+  let voices = window.speechSynthesis.getVoices();
+  let v = voices.find(x=>x.lang && x.lang.toLowerCase().includes('en')) || voices[0];
+  if(v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+function speakLesson(){ if(!currentLessonText){ alert("Read one topic first"); return; } speakText(currentLessonText); }
+function stopVoice(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+
 let readHistory=[];
 let currentReadSubject='';
 let currentReadTopic='';
 let currentLessonText='';
-
 async function aiPickTopic(){
   let subj=document.getElementById('readSubject').value;
   currentReadSubject=subj;
@@ -146,6 +175,8 @@ async function aiPickTopic(){
   document.getElementById('doneBtn').style.display='none';
   document.getElementById('downloadBtn').style.display='none';
   document.getElementById('saveBtn').style.display='none';
+  document.getElementById('voiceBar').style.display='none';
+  stopVoice();
   box.innerHTML='🤖 AI dey pick hot topic for '+subj+' wey go come out for WAEC/JAMB... wait small...';
   try{
     let pickRes=await fetch("https://text.pollinations.ai/"+encodeURIComponent("Pick ONE hot topic in "+subj+" that always comes out in WAEC NECO JAMB. Return ONLY the topic name, nothing else. Avoid these already read: "+readHistory.join(", ")));
@@ -157,14 +188,14 @@ async function aiPickTopic(){
     let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
     let text=await res.text();
     currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+text;
-    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>👇 Just read like note. Or press DOWNLOAD below to read offline later.</p><hr>"+text.replace(/\n/g,"<br>")+"<br><br><b>--- END OF NOTE ---</b>";
+    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>👇 Read with eye OR press READ ALOUD below to listen like teacher dey talk.</p><hr>"+text.replace(/\n/g,"<br>")+"<br><br><b>--- END OF NOTE ---</b>";
     document.getElementById('doneBtn').style.display='block';
     document.getElementById('downloadBtn').style.display='block';
     document.getElementById('saveBtn').style.display='block';
+    document.getElementById('voiceBar').style.display='flex';
     box.scrollIntoView({behavior:'smooth'});
   }catch(e){ box.innerHTML='❌ Network wahala. Check data, try again.'; }
 }
-// ===== DOWNLOAD NOTE - READ OFFLINE, NO DATA =====
 function downloadLesson(){
   if(!currentLessonText){ alert("Read one topic first"); return; }
   let blob=new Blob([currentLessonText],{type:'text/plain'});
@@ -172,7 +203,7 @@ function downloadLesson(){
   a.href=URL.createObjectURL(blob);
   a.download="BigShow-"+currentReadSubject+"-"+currentReadTopic.replace(/[^a-zA-Z0-9]/g,"-")+".txt";
   document.body.appendChild(a); a.click(); a.remove();
-  alert("✅ Downloaded! Go your Files / Downloads, open am, read am offline even if you no get data. When you come back online, press DONE then ANSWER QUESTION.");
+  alert("✅ Downloaded! Go your Files / Downloads, open am, read am offline.");
 }
 function saveLessonOffline(){
   if(!currentLessonText) return;
@@ -180,7 +211,7 @@ function saveLessonOffline(){
   saved.push({subj:currentReadSubject, topic:currentReadTopic, text:currentLessonText, date:new Date().toLocaleDateString()});
   localStorage.setItem('cbt_saved_notes', JSON.stringify(saved));
   loadSavedNotes();
-  alert("💾 Saved inside App! Even if you close app, e go still dey. You fit read am offline.");
+  alert("💾 Saved inside App! Even if you close app, e go still dey.");
 }
 function loadSavedNotes(){
   let saved=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]');
@@ -189,7 +220,7 @@ function loadSavedNotes(){
   if(saved.length===0){ div.innerHTML=''; return; }
   let h='<b>💾 Your Saved Notes (Read Offline):</b>';
   saved.forEach((s,i)=>{
-    h+='<div style="background:#0B1220;padding:10px;border-radius:10px;margin:6px 0"><b>'+s.subj+' - '+s.topic+'</b> <br><button class="btn blue" onclick="openSaved('+i+')">📖 OPEN TO READ OFFLINE</button></div>';
+    h+='<div style="background:#0B1220;padding:10px;border-radius:10px;margin:6px 0"><b>'+s.subj+' - '+s.topic+'</b> <br><button class="btn blue" onclick="openSaved('+i+')">📖 OPEN TO READ OFFLINE</button> <button class="btn green" onclick="speakSaved('+i+')">🔊 LISTEN</button></div>';
   });
   div.innerHTML=h;
 }
@@ -202,10 +233,16 @@ function openSaved(i){
   box.innerHTML="<h3>📖 "+s.subj+" - "+s.topic+" (Saved Offline)</h3>"+s.text.replace(/\n/g,"<br>");
   document.getElementById('doneBtn').style.display='block';
   document.getElementById('downloadBtn').style.display='block';
+  document.getElementById('voiceBar').style.display='flex';
   box.scrollIntoView({behavior:'smooth'});
+}
+function speakSaved(i){
+  let saved=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]');
+  speakText(saved[i].text);
 }
 loadSavedNotes();
 function doneReading(){
+  stopVoice();
   if(!currentReadTopic) return;
   let full=currentReadSubject+" - "+currentReadTopic;
   if(!readHistory.includes(full)) readHistory.push(full);
@@ -218,6 +255,7 @@ function doneReading(){
 }
 function readMore(){ document.getElementById('congratsBox').style.display='none'; aiPickTopic(); }
 async function answerQuestionsOnRead(){
+  stopVoice();
   if(readHistory.length===0){ alert("Read one topic first"); return; }
   let box=document.getElementById('lessonBox');
   box.innerHTML='🧠 AI dey set questions based on wetin you don read: <b>'+readHistory.join(" + ")+'</b>... wait small... You need small data for this part.';
@@ -232,7 +270,6 @@ async function answerQuestionsOnRead(){
     else startExam('WAEC', currentReadSubject);
   }catch(e){ startExam('WAEC', currentReadSubject); }
 }
-
 let QUESTIONS={
 English:[{q:"She ___ to school everyday.",o:["go","goes","going","gone"],a:1,e:"He/She/It + goes."},{q:"Synonym of HAPPY:",o:["Sad","Joyful","Angry","Tired"],a:1,e:"Happy = Joyful."},{q:"Antonym of BRAVE:",o:["Bold","Fearless","Cowardly","Strong"],a:2,e:"Brave opposite = Cowardly."},{q:"Correct spelling?",o:["Enviroment","Environment","Envirnment","Environmet"],a:1,e:"Environment."},{q:"He is good ___ Maths.",o:["at","in","on","for"],a:0,e:"Good AT something."},{q:"ELATED means:",o:["Sad","Very happy","Angry","Confused"],a:1,e:"Elated = very happy."},{q:"JAMB full meaning?",o:["Joint Admissions and Matriculation Board","Joint Admission and Matriculation Board","Joint Admissions Matriculation Board","Joint Admission Matriculation Board"],a:0,e:"Joint Admissions and Matriculation Board."},{q:"She ___ finished homework.",o:["has","have","had been","is"],a:0,e:"She has finished."},{q:"Which is noun?",o:["Quickly","Happiness","Run","Beautiful"],a:1,e:"Happiness na noun."},{q:"If I ___ you, I would study.",o:["am","was","were","is"],a:2,e:"If I were you."}],
 Maths:[{q:"15% of 200?",o:["20","25","30","35"],a:2,e:"15/100 x 200 = 30."},{q:"2x + 4 = 10, x = ?",o:["2","3","4","6"],a:1,e:"2x=6, x=3."},{q:"Next: 2,4,8,16,...",o:["20","24","32","30"],a:2,e:"Double: 32."},{q:"Area triangle base 10 height 6?",o:["30","60","15","45"],a:0,e:"1/2 x 10 x 6 = 30."},{q:"3² + 4² = ?",o:["25","12","7","49"],a:0,e:"9+16=25."},{q:"If a=5, 2a+3 = ?",o:["10","13","12","8"],a:1,e:"10+3=13."},{q:"√144 = ?",o:["11","12","14","16"],a:1,e:"12x12=144."},{q:"0.5 as fraction?",o:["1/2","1/4","1/5","2/3"],a:0,e:"0.5 = 1/2."},{q:"Mean of 2,4,6,8?",o:["4","5","6","20"],a:1,e:"20/4=5."},{q:"x²=49, x=?",o:["6","7","8","9"],a:1,e:"7x7=49."}],
@@ -268,9 +305,9 @@ function pick(i){ans[idx]=i; if(mode==='WAEC') showExp(); renderQ();}
 function showExp(){let q=cur[idx]; let ok=ans[idx]===q.a; document.getElementById('explainBox').style.display='block'; document.getElementById('explainBox').innerHTML='<b>'+(ok?'✅ CORRECT!':'❌ Correct na '+['A','B','C','D'][q.a]+'. '+q.o[q.a])+'</b><br>🧠 '+q.e;}
 function goQ(i){idx=i; renderQ();}
 function nextQ(){if(idx<cur.length-1){idx++; renderQ();}}
-function quitExam(){clearInterval(timerInt); document.getElementById('exam').classList.add('hidden'); showHome();}
+function quitExam(){clearInterval(timerInt); stopVoice(); document.getElementById('exam').classList.add('hidden'); showHome();}
 function showHome(){document.getElementById('home').classList.remove('hidden'); document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); loadP();}
-function submitExam(){clearInterval(timerInt); let correct=0; cur.forEach((q,i)=>{if(ans[i]===q.a) correct++;}); let total=cur.length; let isMixed=(subj==='Mixed' || subj.includes('TRACK')); let disp=isMixed?Math.round(correct/total*400):Math.round(correct/total*100); let tot=isMixed?400:100; document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.remove('hidden'); document.getElementById('finalScore').innerText=disp+' / '+tot; document.getElementById('correctCount').innerText=correct; document.getElementById('wrongCount').innerText=total-correct; let msg=disp>=80||(isMixed&&disp>=300)?'🔥 CHAMPION! You ready for JAMB!':disp>=60?'💪 Good! Do again tomorrow, you go enter 80+':disp>=40?'📚 You try, read AI explanations below, retry.':'❤️ No give up. Do Study Mode first.'; document.getElementById('finalMsg').innerText=msg; if(isMixed){localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp);} localStorage.setItem('cbt_count',parseInt(localStorage.getItem('cbt_count')||0)+1); let rev='<h3>📖 Review</h3>'; cur.forEach((q,i)=>{let y=ans[i]; let ok=y===q.a; rev+='<div style="background:#0B1220;padding:12px;border-radius:12px;margin:8px 0"><b>Q'+(i+1)+': '+q.q+'</b><br>Your: '+(y===-1?'No answer':q.o[y])+' '+(ok?'✅':'❌')+'<br>Correct: '+q.o[q.a]+'<br>🧠 '+q.e+'</div>'}); document.getElementById('review').innerHTML=rev; loadP();}
+function submitExam(){clearInterval(timerInt); stopVoice(); let correct=0; cur.forEach((q,i)=>{if(ans[i]===q.a) correct++;}); let total=cur.length; let isMixed=(subj==='Mixed' || subj.includes('TRACK')); let disp=isMixed?Math.round(correct/total*400):Math.round(correct/total*100); let tot=isMixed?400:100; document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.remove('hidden'); document.getElementById('finalScore').innerText=disp+' / '+tot; document.getElementById('correctCount').innerText=correct; document.getElementById('wrongCount').innerText=total-correct; let msg=disp>=80||(isMixed&&disp>=300)?'🔥 CHAMPION! You ready for JAMB!':disp>=60?'💪 Good! Do again tomorrow, you go enter 80+':disp>=40?'📚 You try, read AI explanations below, retry.':'❤️ No give up. Do Study Mode first.'; document.getElementById('finalMsg').innerText=msg; if(isMixed){localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp);} localStorage.setItem('cbt_count',parseInt(localStorage.getItem('cbt_count')||0)+1); let rev='<h3>📖 Review</h3>'; cur.forEach((q,i)=>{let y=ans[i]; let ok=y===q.a; rev+='<div style="background:#0B1220;padding:12px;border-radius:12px;margin:8px 0"><b>Q'+(i+1)+': '+q.q+'</b><br>Your: '+(y===-1?'No answer':q.o[y])+' '+(ok?'✅':'❌')+'<br>Correct: '+q.o[q.a]+'<br>🧠 '+q.e+'</div>'}); document.getElementById('review').innerHTML=rev; loadP();}
 function retrySame(){ if(lastMode==='TRACK'){ let t=lastSubj.includes('Medicine')?'Medicine':lastSubj.includes('Engineering')?'Engineering':'Computer'; startTrack(t); } else startExam(mode,lastSubj); }
 async function askAI(){
   let q=document.getElementById('aiQ').value.trim();
