@@ -55,7 +55,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <option value="Geography">🌍 Geography</option>
 <option value="Economics">💰 Economics</option>
 </select>
-<button class="btn green" onclick="aiPickTopic()">🤖 AI PICK TOPIC FOR ME - I WANT READ</button>
+<button class="btn green" id="pickBtn" onclick="aiPickTopic()">🤖 AI PICK TOPIC FOR ME - I WANT READ</button>
 <div id="lessonBox" style="background:#0B1220;padding:14px;border-radius:12px;margin-top:12px;display:none"></div>
 <div class="voiceBar" id="voiceBar" style="display:none;margin-top:10px">
 <button style="background:#22C55E" onclick="speakLesson()">🔊 READ ALOUD FOR ME</button>
@@ -124,7 +124,6 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 </div>
 </div>
 
-<!-- EXAM - NO VOICE HERE -->
 <div id="exam" class="card hidden">
 <div style="display:flex;justify-content:space-between"><span id="examTitle">JAMB</span><span class="timer" id="timer">20:00</span></div>
 <p id="qCount"></p>
@@ -148,6 +147,38 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 </div>
 
 <script>
+// ===== FIX FOR POLLINATIONS LIMIT: Pick topic LOCALLY, only 1 AI call, plus OFFLINE backup =====
+let TOPICS_LOCAL={
+Physics:["Force","Motion","Energy","Electricity","Light","Pressure","Waves","Heat"],
+Biology:["Photosynthesis","Cell","Bones in Human Body","Heart","Digestive System","DNA","Respiration","Reproduction"],
+Chemistry:["Acids and Bases","Atomic Structure","Periodic Table","Chemical Bonding","Mole Concept","Electrolysis","Organic Chemistry"],
+Maths:["Quadratic Equation","Indices","Logarithm","Trigonometry","Probability","Statistics","Geometry"],
+English:["Nouns","Verbs","Tenses","Comprehension","Lexis","Oral English","Concord"],
+FurtherMaths:["Differentiation","Integration","Matrices","Complex Numbers","Binomial","Vectors"],
+ICT:["Computer Networks","CPU","Internet","Binary Numbers","Software","Hardware","Data"],
+Agric:["Soil","Crop Rotation","Animal Husbandry","Fertilizer","Pests"],
+Geography:["Rivers","Climate","Rocks","Map Reading","Population"],
+Economics:["Demand and Supply","Inflation","Money","Scarcity","Budget"]
+};
+// Offline lessons - if AI limit hit, show this one, no error
+let OFFLINE_LESSONS={
+"Force":"<b>Simple Meaning:</b> Force na push or pull wey fit change how thing dey move.<br><br><b>Key Points:</b><br>1. Unit na Newton (N).<br>2. Formula: F = m x a (mass x acceleration).<br>3. Force fit make thing start to move, stop, or change direction.<br><br><b>Example:</b> If you push chair with 10N, chair go move. If mass = 2kg, acceleration = 5 m/s2, F = 2 x 5 = 10N.<br><br><b>JAMB Usually Asks:</b> Unit of force? Answer: Newton. F = ma.",
+"Computer Networks":"<b>Simple Meaning:</b> Computer Network na when 2 or more computers connect together to share information and things like printer, internet.<br><br><b>Key Points:</b><br>1. LAN = Local Area Network - small place like school, office.<br>2. WAN = Wide Area Network - big like internet, whole country.<br>3. MAN = Metropolitan Area Network - city.<br>4. Devices: Router, Switch, Modem, Cable.<br><br><b>Example:</b> Your school computers wey connect to one printer na LAN.<br><br><b>JAMB Usually Asks:</b> Full meaning of LAN? Answer: Local Area Network. Which device connects network? Router.",
+"Photosynthesis":"<b>Simple Meaning:</b> Photosynthesis na how plant take sunlight + water + carbon dioxide to make food + oxygen.<br><br><b>Key Points:</b><br>1. E happen for leaf, inside chloroplast.<br>2. Equation: 6CO2 + 6H2O + sunlight -> C6H12O6 (glucose) + 6O2.<br>3. Chlorophyll na green pigment wey catch sunlight.<br><br><b>Example:</b> Plant for sun dey make food, we dey breathe the oxygen.<br><br><b>JAMB Usually Asks:</b> Where photosynthesis happen? Leaf. Product? Glucose + Oxygen."
+};
+function getOfflineLesson(subj, topic){
+  if(OFFLINE_LESSONS[topic]) return OFFLINE_LESSONS[topic];
+  return "<b>Simple Meaning:</b> "+topic+" na important topic for "+subj+" wey always come out for WAEC/JAMB.<br><br><b>Key Points:</b><br>1. Understand the definition well.<br>2. Remember formula / examples for this topic.<br>3. Practice past questions on "+topic+".<br><br><b>Example:</b> JAMB fit ask definition, formula, or application of "+topic+".<br><br><b>Tip:</b> Wait 45 seconds, press READ MORE again, AI go bring full lesson. For now, read this, press DONE, then answer questions. This offline note go still help you pass.";
+}
+let lastAICall = 0;
+function canCallAI(){
+  let now = Date.now();
+  if(now - lastAICall < 45000){
+    let wait = Math.ceil((45000 - (now - lastAICall))/1000);
+    return wait;
+  }
+  return 0;
+}
 function speakText(text){
   if(!text) return;
   try{ window.speechSynthesis.cancel(); }catch(e){}
@@ -177,24 +208,53 @@ async function aiPickTopic(){
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('voiceBar').style.display='none';
   stopVoice();
-  box.innerHTML='🤖 AI dey pick hot topic for '+subj+' wey go come out for WAEC/JAMB... wait small...';
+  // FIX: Pick topic LOCALLY - no AI call, so no limit wahala
+  let list = TOPICS_LOCAL[subj] || ["Force"];
+  let notRead = list.filter(t=>!readHistory.includes(subj+" - "+t));
+  if(notRead.length===0) notRead=list;
+  let topic = notRead[Math.floor(Math.random()*notRead.length)];
+  currentReadTopic=topic;
+  // Check 45 sec limit BEFORE calling AI
+  let wait = canCallAI();
+  if(wait>0){
+    let offline = getOfflineLesson(subj, topic);
+    currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+offline.replace(/<[^>]*>/g," ");
+    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>⏳ AI dey rest for "+wait+" seconds (free limit). No wahala - I don bring OFFLINE NOTE for you, read am now. After 45 secs, press READ MORE for full AI lesson.</p><hr>"+offline+"<br><br><b>--- END OF NOTE (OFFLINE) ---</b>";
+    document.getElementById('doneBtn').style.display='block';
+    document.getElementById('downloadBtn').style.display='block';
+    document.getElementById('saveBtn').style.display='block';
+    document.getElementById('voiceBar').style.display='flex';
+    return;
+  }
+  box.innerHTML='🤖 AI don pick: <b>'+topic+'</b> for '+subj+'. Now AI dey write your note... wait small...';
   try{
-    let pickRes=await fetch("https://text.pollinations.ai/"+encodeURIComponent("Pick ONE hot topic in "+subj+" that always comes out in WAEC NECO JAMB. Return ONLY the topic name, nothing else. Avoid these already read: "+readHistory.join(", ")));
-    let topic=(await pickRes.text()).trim().replace(/["\n]/g,"").substring(0,60);
-    if(!topic) topic="Force";
-    currentReadTopic=topic;
-    box.innerHTML='🤖 AI don pick: <b>'+topic+'</b> for '+subj+'. Now AI dey write your note... wait small...';
+    lastAICall = Date.now();
     let prompt="You are a friendly Nigerian teacher. Teach this topic like online note for WAEC NECO JAMB student to JUST READ, no questions yet. Subject: "+subj+", Topic: "+topic+". Format: Simple meaning, Key points to remember for exam, Formula if any, 2 Examples, What JAMB usually asks. Use Pidgin + simple English, short and clear like note.";
     let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
     let text=await res.text();
-    currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+text;
-    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>👇 Read with eye OR press READ ALOUD below to listen like teacher dey talk.</p><hr>"+text.replace(/\n/g,"<br>")+"<br><br><b>--- END OF NOTE ---</b>";
+    // If still limit error, use offline
+    if(text.includes("Free limit") || text.includes("Please wait")){
+      let offline = getOfflineLesson(subj, topic);
+      currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+offline.replace(/<[^>]*>/g," ");
+      box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>⏳ AI dey rest small (45 secs limit). I don bring OFFLINE NOTE, read am now.</p><hr>"+offline+"<br><br><b>--- END OF NOTE (OFFLINE) ---</b>";
+    } else {
+      currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+text;
+      box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>👇 Read with eye OR press READ ALOUD below to listen like teacher dey talk.</p><hr>"+text.replace(/\n/g,"<br>")+"<br><br><b>--- END OF NOTE ---</b>";
+    }
     document.getElementById('doneBtn').style.display='block';
     document.getElementById('downloadBtn').style.display='block';
     document.getElementById('saveBtn').style.display='block';
     document.getElementById('voiceBar').style.display='flex';
     box.scrollIntoView({behavior:'smooth'});
-  }catch(e){ box.innerHTML='❌ Network wahala. Check data, try again.'; }
+  }catch(e){
+    let offline = getOfflineLesson(subj, topic);
+    currentLessonText = offline;
+    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><hr>"+offline;
+    document.getElementById('doneBtn').style.display='block';
+    document.getElementById('downloadBtn').style.display='block';
+    document.getElementById('saveBtn').style.display='block';
+    document.getElementById('voiceBar').style.display='flex';
+  }
 }
 function downloadLesson(){
   if(!currentLessonText){ alert("Read one topic first"); return; }
@@ -257,12 +317,17 @@ function readMore(){ document.getElementById('congratsBox').style.display='none'
 async function answerQuestionsOnRead(){
   stopVoice();
   if(readHistory.length===0){ alert("Read one topic first"); return; }
+  // If AI limit, use built-in questions - no AI call needed
+  let wait = canCallAI();
+  if(wait>0){ startExam('WAEC', currentReadSubject); return; }
   let box=document.getElementById('lessonBox');
-  box.innerHTML='🧠 AI dey set questions based on wetin you don read: <b>'+readHistory.join(" + ")+'</b>... wait small... You need small data for this part.';
+  box.innerHTML='🧠 AI dey set questions based on wetin you don read: <b>'+readHistory.join(" + ")+'</b>... wait small...';
   try{
+    lastAICall = Date.now();
     let prompt="Create 5 multiple choice JAMB questions based ONLY on these topics student just read: "+readHistory.join(", ")+". Return each question in this exact format, one per line: Q: question? | A: opt1 | B: opt2 | C: opt3 | D: opt4 | ANS: A/B/C/D | WHY: short explanation. No extra text.";
     let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
     let text=await res.text();
+    if(text.includes("Free limit")){ startExam('WAEC', currentReadSubject); return; }
     let lines=text.split("\n").filter(l=>l.includes("Q:"));
     let quiz=[];
     lines.forEach(l=>{ try{ let parts=l.split("|"); let q=parts[0].replace("Q:","").trim(); let o=[parts[1].replace("A:","").trim(),parts[2].replace("B:","").trim(),parts[3].replace("C:","").trim(),parts[4].replace("D:","").trim()]; let ansLetter=parts[5].replace("ANS:","").trim().toUpperCase(); let aIdx=["A","B","C","D"].indexOf(ansLetter); let why=parts[6]?parts[6].replace("WHY:","").trim():"Good."; if(q && o[0] && aIdx>=0) quiz.push({q:q,o:o,a:aIdx,e:why}); }catch(e){} });
@@ -313,11 +378,15 @@ async function askAI(){
   let q=document.getElementById('aiQ').value.trim();
   let a=document.getElementById('aiAnswer');
   if(!q){a.innerText='Type question first'; return;}
+  let wait = canCallAI();
+  if(wait>0){ a.innerHTML='⏳ AI dey rest for '+wait+' seconds (free limit). Wait small, try again. For now, use READ ONLINE offline notes.'; return; }
   a.innerHTML='🧠 Real AI dey think... wait small...';
   try{
+    lastAICall = Date.now();
     let prompt="You are a friendly Nigerian teacher for WAEC, NECO, JAMB student. Explain simply in Pidgin + simple English, with example, like teaching a 16 year old who wants to pass once and enter university. Question: "+q;
     let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
     let text=await res.text();
+    if(text.includes("Free limit")){ a.innerHTML='⏳ AI dey rest for 45 seconds. Wait small, try again. Or use READ ONLINE offline note.'; return; }
     if(!text || text.length<10) throw new Error("empty");
     a.innerHTML="<b>🧠 Real AI Teacher:</b><br><br>"+text.replace(/\n/g,"<br>");
   }catch(e){ a.innerHTML='❌ Network wahala. Check data and try again.'; }
