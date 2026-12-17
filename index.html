@@ -37,7 +37,6 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn gold" onclick="saveName()">SAVE MY NAME</button>
 <p>👋 Welcome, <b id="userNameDisplay">Champion</b></p>
 </div>
-
 <div class="card" style="border:2px solid #FACC15;text-align:center">
 <b>📊 MY PROGRESS</b>
 <p>See all your tests, scores and history for JAMB + WAEC/NECO</p>
@@ -46,7 +45,6 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <p>Topics You Have Read: <b id="readCount">0</b> | <span id="readList">No topic yet</span></p>
 <p>Saved Notes Offline: <b id="savedCount">0</b></p>
 </div>
-
 <div class="card" style="border:2px solid #22C55E">
 <b>📖 READ ONLINE + 🔊 VOICE READER - AI Picks Topic, You Read OR Listen</b>
 <p>1. Pick Subject. 2. AI picks a hot topic. 3. Read OR Listen OR Download. 4. Press DONE. 5. Answer Question or Read More.</p>
@@ -72,16 +70,14 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn purple" onclick="readMore()">📖 READ MORE</button>
 </div>
 </div>
-
 <div class="card" style="border:2px solid #FACC15">
 <b>🎯 Choose Your Future Career - 3 Tracks</b>
 <button class="btn green" onclick="startTrack('Medicine')">🩺 MEDICINE TRACK</button>
 <button class="btn gold" onclick="startTrack('Engineering')">⚙️ ENGINEERING TRACK</button>
 <button class="btn purple" onclick="startTrack('Computer')">💻 COMPUTER SCIENCE TRACK</button>
 </div>
-
 <div class="card">
-<b>🎯 JAMB (Timed) - NO VOICE HERE, LIKE REAL EXAM</b>
+<b>🎯 JAMB (Timed) - NO VOICE HERE, LIKE REAL EXAM - 🤖 AI SETS FRESH QUESTIONS EVERY TIME</b>
 <button class="btn blue" onclick="startExam('JAMB','English')">📘 JAMB ENGLISH</button>
 <button class="btn green" onclick="startExam('JAMB','Maths')">📗 JAMB MATHS</button>
 <button class="btn purple" onclick="startExam('JAMB','Physics')">⚡ JAMB PHYSICS</button>
@@ -94,10 +90,9 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn dark" onclick="startExam('JAMB','Economics')">💰 ECONOMICS</button>
 <button class="btn dark" onclick="startExam('JAMB','Mixed')">🔥 JAMB MIXED - 40 Qs • 40 mins</button>
 </div>
-
 <div class="card" style="border:2px solid #F97316">
 <b>📚 WAEC / NECO — Objective + Theory + Practical</b>
-<p style="font-size:13px;color:#ccc">Step 1: Pick how you wan write. Step 2: Pick subject. WAEC and NECO na same questions.</p>
+<p style="font-size:13px;color:#ccc">Objective now na AI too — fresh questions every time. Theory & Practical na from bank.</p>
 <label>1. Choose Type:</label>
 <select id="waecType">
 <option value="Objective">✅ Objective — A, B, C, D (Over 100)</option>
@@ -111,7 +106,6 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn orange" onclick="startWAECNECO()">▶️ START WAEC / NECO TEST</button>
 <p style="font-size:12px;color:#aaa">Theory & Practical: Type your answer, click SHOW MODEL ANSWER to mark yourself. E go still save for Dashboard.</p>
 </div>
-
 <div class="card">
 <b>🧠 AI Teacher - Ask ANY Question + 🔊 Listen</b>
 <input id="aiQ" placeholder="E.g What bone is in the human arm?">
@@ -124,10 +118,17 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 </div>
 </div>
 
-<!-- DASHBOARD PAGE -->
+<!-- DASHBOARD PAGE - LOCKED -->
 <div id="dashboard" class="card hidden">
 <h1>📊 My Dashboard</h1>
 <p>All tests you don do — JAMB over 400, WAEC/NECO over 100</p>
+<div id="dashLock">
+<p>🔒 This Dashboard na private. Enter password to open:</p>
+<input type="password" id="dashPass" placeholder="Enter Dashboard Password">
+<button class="btn gold" onclick="unlockDashboard()">🔓 UNLOCK DASHBOARD</button>
+<p id="dashError" style="color:#EF4444"></p>
+</div>
+<div id="dashContent" class="hidden">
 <div class="tabRow">
 <button id="tabJAMB" style="background:#3B82F6;color:#fff" onclick="showTab('JAMB')">JAMB / 400</button>
 <button id="tabWAEC" style="background:#1F2937;color:#fff" onclick="showTab('WAEC')">WAEC / NECO / 100</button>
@@ -135,6 +136,8 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <div id="progressBoard" style="margin-top:10px"></div>
 <h3>📜 Full History — Every Test</h3>
 <div id="historyList"></div>
+<button class="btn dark" onclick="lockDashboard()">🔒 LOCK DASHBOARD AGAIN</button>
+</div>
 <button class="btn green" onclick="showHome()">🏠 BACK HOME</button>
 <button class="btn dark" onclick="clearProgress()">🗑️ CLEAR ALL RECORDS</button>
 </div>
@@ -239,6 +242,39 @@ Geography:[{q:"PRACTICAL: On a map, scale 1:50,000, distance is 4cm. What is rea
 Economics:[{q:"PRACTICAL: If you sell 10 items at ₦200 each and cost is ₦1,500, find profit.",model:"Revenue = 2,000. Profit = 2,000 - 1,500 = ₦500."}],
 FurtherMaths:[{q:"PRACTICAL: Plot y = x² for x = 0,1,2. What shape do you get?",model:"You get a curve (parabola) opening upwards."}]
 };
+// DASHBOARD PASSWORD - hidden as hash
+const DASH_HASH = 1320164779;
+function myHash(str){ let h=5381; for(let i=0;i<str.length;i++){ h = ((h*33) ^ str.charCodeAt(i)) >>> 0; } return h; }
+function openDashboard(){
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('exam').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  if(localStorage.getItem('cbt_dash_unlocked')==='yes'){
+    document.getElementById('dashLock').classList.add('hidden');
+    document.getElementById('dashContent').classList.remove('hidden');
+    renderProgressBoard(); renderHistory();
+  } else {
+    document.getElementById('dashLock').classList.remove('hidden');
+    document.getElementById('dashContent').classList.add('hidden');
+    document.getElementById('dashPass').value='';
+  }
+}
+function unlockDashboard(){
+  let p=document.getElementById('dashPass').value;
+  if(myHash(p)===DASH_HASH){
+    localStorage.setItem('cbt_dash_unlocked','yes');
+    document.getElementById('dashLock').classList.add('hidden');
+    document.getElementById('dashContent').classList.remove('hidden');
+    document.getElementById('dashError').innerText='';
+    renderProgressBoard(); renderHistory();
+  } else { document.getElementById('dashError').innerText='❌ Wrong password'; }
+}
+function lockDashboard(){
+  localStorage.removeItem('cbt_dash_unlocked');
+  document.getElementById('dashLock').classList.remove('hidden');
+  document.getElementById('dashContent').classList.add('hidden');
+}
 let currentTab='JAMB';
 function getProgress(){ try{ return JSON.parse(localStorage.getItem('cbt_progress_v2')||'{"JAMB":{"last":0,"best":0,"count":0,"subjects":{}},"WAEC":{"last":0,"best":0,"count":0,"subjects":{}}}'); }catch(e){ return {JAMB:{last:0,best:0,count:0,subjects:{}},WAEC:{last:0,best:0,count:0,subjects:{}}}; } }
 function saveProgressData(p){ localStorage.setItem('cbt_progress_v2', JSON.stringify(p)); renderProgressBoard(); }
@@ -267,7 +303,6 @@ function renderProgressBoard(){
   }
 }
 function clearProgress(){ if(!confirm("Clear all your records?")) return; localStorage.removeItem('cbt_progress_v2'); localStorage.removeItem('cbt_history'); renderProgressBoard(); renderHistory(); loadP(); }
-function openDashboard(){ document.getElementById('home').classList.add('hidden'); document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('dashboard').classList.remove('hidden'); renderProgressBoard(); renderHistory(); }
 function renderHistory(){ let h=JSON.parse(localStorage.getItem('cbt_history')||'[]'); let div=document.getElementById('historyList'); if(!div) return; if(!h.length){ div.innerHTML='<p style="color:#aaa">No test yet. Do one test, e go show here.</p>'; return; } let html=''; h.slice().reverse().forEach(x=>{ html+='<div class="progRow"><span><b>'+x.date+'</b><br>'+x.exam+' - '+x.subject+' - '+x.type+'</span><b>'+x.score+' / '+x.total+'</b></div>'; }); div.innerHTML=html; }
 let cur=[], ans=[], idx=0, mode='JAMB', subj='', timerInt=null, timeLeft=0, lastSubj='', lastMode='JAMB', lastType='Objective';
 function saveName(){let n=document.getElementById('studentName').value.trim(); if(!n) return alert('Put your name'); localStorage.setItem('cbt_name',n); document.getElementById('userNameDisplay').innerText=n;}
@@ -275,19 +310,73 @@ let sn=localStorage.getItem('cbt_name'); if(sn){document.getElementById('userNam
 function loadP(){document.getElementById('lastScore').innerText=localStorage.getItem('cbt_last')||'No test yet'; document.getElementById('bestScore').innerText=localStorage.getItem('cbt_best')||0; document.getElementById('testCount').innerText=localStorage.getItem('cbt_count')||0; renderProgressBoard();}
 loadP();
 function shuffle(a){return a.sort(()=>Math.random()-0.5);}
-function startTrack(track){let subs=[]; if(track==='Medicine') subs=['English','Maths','Physics','Chemistry','Biology']; if(track==='Engineering') subs=['English','Maths','Physics','Chemistry','FurtherMaths']; if(track==='Computer') subs=['English','Maths','Physics','Chemistry','ICT']; mode='JAMB'; subj=track+' TRACK'; lastSubj=subj; lastMode='TRACK'; lastType='Objective'; let pool=[]; subs.forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,8));}); cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; openExam('JAMB - '+subj,40*60);}
-function startWAECNECO(){
+
+// ===== AI QUESTIONS - FRESH EVERY TIME =====
+async function fetchAIQuestions(subject, count, examType){
+  let seed = Math.floor(Math.random()*100000);
+  let prompt = "You are a JAMB/WAEC/NECO exam setter in Nigeria. Create "+count+" NEW, DIFFERENT "+examType+" objective questions for "+subject+" for SS3 students preparing for JAMB/WAEC. Use random topics from the syllabus, use different numbers and examples each time. Seed "+seed+". Return ONLY a JSON array, no other text. Each item must be exactly: {\"q\":\"question text\",\"o\":[\"option A\",\"option B\",\"option C\",\"option D\"],\"a\":0,\"e\":\"short explanation\"} where a is index 0-3 of correct answer. Make questions like real past questions, medium difficulty, clear English.";
+  try{
+    let res = await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+    let text = await res.text();
+    let start = text.indexOf('[');
+    let end = text.lastIndexOf(']');
+    if(start===-1 || end===-1) return null;
+    let arr = JSON.parse(text.slice(start, end+1));
+    arr = arr.filter(x=>x && x.q && Array.isArray(x.o) && x.o.length===4 && typeof x.a==='number');
+    if(arr.length < 3) return null;
+    return arr.slice(0, count);
+  }catch(e){ return null; }
+}
+function fallbackQuestions(s, count){
+  let pool = shuffle([...(QUESTIONS[s]||QUESTIONS['English'])]);
+  while(pool.length < count){ pool = pool.concat(shuffle([...(QUESTIONS[s]||QUESTIONS['English'])])); }
+  return pool.slice(0, count);
+}
+
+async function startTrack(track){
+  let subs=[]; if(track==='Medicine') subs=['English','Maths','Physics','Chemistry','Biology']; if(track==='Engineering') subs=['English','Maths','Physics','Chemistry','FurtherMaths']; if(track==='Computer') subs=['English','Maths','Physics','Chemistry','ICT'];
+  mode='JAMB'; subj=track+' TRACK'; lastSubj=subj; lastMode='TRACK'; lastType='Objective';
+  document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden');
+  document.getElementById('examTitle').innerText='JAMB - '+subj; document.getElementById('questionText').innerText='🤖 AI dey set your Track questions... wait small...'; document.getElementById('options').innerHTML=''; document.getElementById('qCount').innerText='';
+  let pool=[];
+  for(let k of subs){
+    let ai = await fetchAIQuestions(k, 8, 'JAMB');
+    if(ai) pool = pool.concat(ai); else pool = pool.concat(fallbackQuestions(k, 8));
+  }
+  cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; openExam('JAMB - '+subj,40*60);
+}
+async function startWAECNECO(){
   let type=document.getElementById('waecType').value; let s=document.getElementById('waecSubject').value;
   lastType=type; lastSubj=s; lastMode='WAEC'; mode='WAEC'; subj=s;
-  if(type==='Objective'){ startExam('WAEC',s); return; }
+  if(type==='Objective'){ await startExam('WAEC',s); return; }
   let bank=(type==='Theory'?THEORY_Q:PRACTICAL_Q)[s]||THEORY_Q['English'];
   cur=bank.map(x=>({q:x.q,o:[],a:-1,e:x.model,isTheory:true})); ans=new Array(cur.length).fill(-1); idx=0; openExam('WAEC / NECO - '+type+' - '+s,99999); document.getElementById('timer').innerText='STUDY';
 }
-function startExam(m,s){mode=m; subj=s; lastSubj=s; lastMode=m; lastType='Objective'; let pool=[]; if(s==='Mixed'){['English','Maths','Physics','Chemistry','Biology','FurtherMaths','ICT','Agric','Geography','Economics'].forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,4))});} else {pool=shuffle([...QUESTIONS[s]]).slice(0,10); if(m==='JAMB') pool=pool.concat(shuffle([...QUESTIONS[s]]).slice(0,10));} cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; let tl=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; openExam(m+' - '+s,tl); if(m==='WAEC') document.getElementById('timer').innerText='STUDY';}
+async function startExam(m,s){
+  mode=m; subj=s; lastSubj=s; lastMode=m; lastType='Objective';
+  // Show loading screen first so user know AI dey work
+  document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden');
+  document.getElementById('examTitle').innerText=m+' - '+s; document.getElementById('timer').innerText='...'; document.getElementById('qCount').innerText='🤖 AI dey set fresh questions...';
+  document.getElementById('questionText').innerText='🤖 AI dey set fresh questions for you... wait 5-10 seconds, no repeat again!';
+  document.getElementById('options').innerHTML='<p style="color:#FACC15">Loading new questions... If network slow, e go use backup questions.</p>'; document.getElementById('qnav').innerHTML=''; document.getElementById('explainBox').style.display='none'; document.getElementById('theoryBox').style.display='none';
+
+  let pool=[];
+  if(s==='Mixed'){
+    let subs=['English','Maths','Physics','Chemistry','Biology'];
+    for(let k of subs){ let ai=await fetchAIQuestions(k,8,'JAMB'); if(ai) pool=pool.concat(ai); else pool=pool.concat(fallbackQuestions(k,8)); }
+  } else {
+    let count = (m==='JAMB'?20:10);
+    let ai = await fetchAIQuestions(s, count, m);
+    if(ai) pool = ai;
+    else pool = fallbackQuestions(s, count);
+  }
+  cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0;
+  let tl=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; openExam(m+' - '+s,tl); if(m==='WAEC') document.getElementById('timer').innerText='STUDY';
+}
 function openExam(title,tl){document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText=title; timeLeft=tl; if(tl!==99999) startTimer(); else document.getElementById('timer').innerText='STUDY'; renderQ();}
 function startTimer(){clearInterval(timerInt); timerInt=setInterval(()=>{timeLeft--; let mm=Math.floor(timeLeft/60); let ss=timeLeft%60; document.getElementById('timer').innerText=mm+':'+(ss<10?'0':'')+ss; if(timeLeft<=0){clearInterval(timerInt); submitExam();}},1000);}
 function renderQ(){
-  let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length+' • '+lastType;
+  let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length+' • '+lastType+' • 🤖 AI Set';
   document.getElementById('questionText').innerText=q.q;
   let isTheory=q.isTheory;
   document.getElementById('options').style.display=isTheory?'none':'block';
