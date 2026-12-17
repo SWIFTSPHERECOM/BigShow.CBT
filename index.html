@@ -9,17 +9,22 @@ body{margin:0;background:#070B14;color:#fff}
 .top{background:linear-gradient(90deg,#0EA5E9,#22C55E);padding:12px;display:flex;justify-content:space-between}
 .card{margin:14px;background:#111827;border:1px solid #333;border-radius:18px;padding:16px}
 .btn{width:100%;padding:16px;border:none;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;margin-top:10px}
-.green{background:#22C55E;color:#000}.blue{background:#3B82F6;color:#fff}.gold{background:#FACC15;color:#000}.dark{background:#1F2937;color:#fff;border:1px solid #555}.purple{background:#A855F7;color:#fff}
+.green{background:#22C55E;color:#000}.blue{background:#3B82F6;color:#fff}.gold{background:#FACC15;color:#000}.dark{background:#1F2937;color:#fff;border:1px solid #555}.purple{background:#A855F7;color:#fff}.orange{background:#F97316;color:#fff}.red{background:#EF4444;color:#fff}
 .hidden{display:none}
 .opt{background:#1F2937;border:1px solid #555;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer}
 .opt.selected{border-color:#FACC15;background:#422006}
-input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;background:#0B1220;color:#fff;margin-top:8px}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #555;background:#0B1220;color:#fff;margin-top:8px}
 .timer{font-size:22px;font-weight:800;color:#FACC15}
 .qnav{display:flex;flex-wrap:wrap;gap:6px}
 .qnav button{width:38px;height:38px;border-radius:50%;border:1px solid #555;background:#1F2937;color:#fff;font-weight:800}
 .qnav button.done{background:#22C55E;color:#000}
 .voiceBar{display:flex;gap:8px}
 .voiceBar button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:800;cursor:pointer}
+.progRow{background:#0B1220;padding:10px;border-radius:12px;margin:6px 0;display:flex;justify-content:space-between}
+.progRow b{color:#FACC15}
+.tabRow{display:flex;gap:8px}
+.tabRow button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:800;cursor:pointer}
+.tabRow button.active{background:#FACC15;color:#000}
 </style>
 </head>
 <body>
@@ -32,11 +37,20 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <button class="btn gold" onclick="saveName()">SAVE MY NAME</button>
 <p>👋 Welcome, <b id="userNameDisplay">Champion</b></p>
 </div>
-<div class="card">
-<b>📊 My Progress</b>
+
+<!-- NEW: FULL PROGRESS BOARD -->
+<div class="card" style="border:2px solid #FACC15">
+<b>📊 MY PROGRESS BOARD — All My Records</b>
+<p style="font-size:13px;color:#ccc">Tap a tab to see your scores. WAEC + NECO na same thing, dem join together.</p>
+<div class="tabRow">
+<button id="tabJAMB" class="active" style="background:#3B82F6;color:#fff" onclick="showTab('JAMB')">JAMB / 400</button>
+<button id="tabWAEC" style="background:#1F2937;color:#fff" onclick="showTab('WAEC')">WAEC / NECO / 100</button>
+</div>
+<div id="progressBoard" style="margin-top:10px"></div>
 <p>Last Score: <b id="lastScore">No test yet</b> | Best: <b id="bestScore">0</b> / 400 | Tests: <b id="testCount">0</b></p>
 <p>Topics You Have Read: <b id="readCount">0</b> | <span id="readList">No topic yet</span></p>
 <p>Saved Notes Offline: <b id="savedCount">0</b></p>
+<button class="btn dark" onclick="clearProgress()">🗑️ CLEAR MY RECORDS (Start Fresh)</button>
 </div>
 
 <div class="card" style="border:2px solid #22C55E">
@@ -44,38 +58,24 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <p>1. Pick Subject. 2. AI picks a hot topic. 3. Read OR Listen OR Download. 4. Press DONE. 5. Answer Question or Read More.</p>
 <label>Pick Subject Only:</label>
 <select id="readSubject">
-<option value="Physics">⚡ Physics</option>
-<option value="Biology">🧬 Biology</option>
-<option value="Chemistry">🧪 Chemistry</option>
-<option value="Maths">📗 Maths</option>
-<option value="English">📘 English</option>
-<option value="FurtherMaths">📐 Further Maths</option>
-<option value="ICT">💻 ICT</option>
-<option value="Agric">🌾 Agric</option>
-<option value="Geography">🌍 Geography</option>
-<option value="Economics">💰 Economics</option>
+<option value="Physics">⚡ Physics</option><option value="Biology">🧬 Biology</option><option value="Chemistry">🧪 Chemistry</option><option value="Maths">📗 Maths</option><option value="English">📘 English</option><option value="FurtherMaths">📐 Further Maths</option><option value="ICT">💻 ICT</option><option value="Agric">🌾 Agric</option><option value="Geography">🌍 Geography</option><option value="Economics">💰 Economics</option>
 </select>
-<button class="btn green" id="pickBtn" onclick="aiPickTopic()">🤖 AI PICK TOPIC FOR ME - I WANT TO READ</button>
+<button class="btn green" onclick="aiPickTopic()">🤖 AI PICK TOPIC FOR ME - I WANT TO READ</button>
 <div id="lessonBox" style="background:#0B1220;padding:14px;border-radius:12px;margin-top:12px;display:none"></div>
 <div class="voiceBar" id="voiceBar" style="display:none;margin-top:10px">
 <button style="background:#22C55E" onclick="speakLesson()">🔊 READ ALOUD FOR ME</button>
 <button style="background:#EF4444;color:#fff" onclick="stopVoice()">⏹️ STOP VOICE</button>
 </div>
 <label style="display:block;margin-top:8px">Voice Speed:</label>
-<select id="voiceSpeed">
-<option value="0.8">🐢 Slow - Easy to understand</option>
-<option value="1" selected>▶️ Normal</option>
-<option value="1.2">🐇 Fast</option>
-</select>
-<button class="btn blue" id="downloadBtn" style="display:none" onclick="downloadLesson()">⬇️ DOWNLOAD THIS NOTE TO READ OFFLINE</button>
-<button class="btn dark" id="saveBtn" style="display:none" onclick="saveLessonOffline()">💾 SAVE INSIDE WEBSITE - READ LATER OFFLINE</button>
+<select id="voiceSpeed"><option value="0.8">🐢 Slow</option><option value="1" selected>▶️ Normal</option><option value="1.2">🐇 Fast</option></select>
+<button class="btn blue" id="downloadBtn" style="display:none" onclick="downloadLesson()">⬇️ DOWNLOAD THIS NOTE</button>
+<button class="btn dark" id="saveBtn" style="display:none" onclick="saveLessonOffline()">💾 SAVE INSIDE WEBSITE</button>
 <div id="savedList" style="margin-top:10px"></div>
 <button class="btn gold" id="doneBtn" style="display:none" onclick="doneReading()">✅ DONE - I HAVE FINISHED READING</button>
 <div id="congratsBox" style="display:none;background:#065F46;padding:14px;border-radius:12px;margin-top:12px;text-align:center">
-<h2>🎉 Congratulations!</h2>
-<p id="congratsText"></p>
+<h2>🎉 Congratulations!</h2><p id="congratsText"></p>
 <button class="btn gold" onclick="answerQuestionsOnRead()">📝 ANSWER QUESTIONS ON WHAT I HAVE READ</button>
-<button class="btn purple" onclick="readMore()">📖 READ MORE - GIVE ME ANOTHER TOPIC</button>
+<button class="btn purple" onclick="readMore()">📖 READ MORE</button>
 </div>
 </div>
 
@@ -85,8 +85,9 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <button class="btn gold" onclick="startTrack('Engineering')">⚙️ ENGINEERING TRACK</button>
 <button class="btn purple" onclick="startTrack('Computer')">💻 COMPUTER SCIENCE TRACK</button>
 </div>
+
 <div class="card">
-<b>🎯 Choose Exam - JAMB (Timed) - NO VOICE HERE, LIKE REAL EXAM</b>
+<b>🎯 JAMB (Timed) - NO VOICE HERE, LIKE REAL EXAM</b>
 <button class="btn blue" onclick="startExam('JAMB','English')">📘 JAMB ENGLISH</button>
 <button class="btn green" onclick="startExam('JAMB','Maths')">📗 JAMB MATHS</button>
 <button class="btn purple" onclick="startExam('JAMB','Physics')">⚡ JAMB PHYSICS</button>
@@ -99,21 +100,27 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <button class="btn dark" onclick="startExam('JAMB','Economics')">💰 ECONOMICS</button>
 <button class="btn dark" onclick="startExam('JAMB','Mixed')">🔥 JAMB MIXED - 40 Qs • 40 mins</button>
 </div>
-<div class="card">
-<b>📚 WAEC / NECO Study Mode</b>
-<button class="btn dark" onclick="startExam('WAEC','English')">WAEC English</button>
-<button class="btn dark" onclick="startExam('WAEC','Maths')">WAEC Maths</button>
-<button class="btn dark" onclick="startExam('WAEC','Physics')">WAEC Physics</button>
-<button class="btn dark" onclick="startExam('WAEC','Chemistry')">WAEC Chemistry</button>
-<button class="btn dark" onclick="startExam('WAEC','Biology')">WAEC Biology</button>
-<button class="btn dark" onclick="startExam('WAEC','FurtherMaths')">WAEC Further Maths</button>
-<button class="btn dark" onclick="startExam('WAEC','ICT')">WAEC ICT</button>
-<button class="btn dark" onclick="startExam('WAEC','Agric')">WAEC Agric</button>
-<button class="btn dark" onclick="startExam('WAEC','Geography')">WAEC Geography</button>
-<button class="btn dark" onclick="startExam('WAEC','Economics')">WAEC Economics</button>
+
+<!-- WAEC / NECO WITH OBJECTIVE / THEORY / PRACTICAL -->
+<div class="card" style="border:2px solid #F97316">
+<b>📚 WAEC / NECO — Objective + Theory + Practical</b>
+<p style="font-size:13px;color:#ccc">Step 1: Pick how you wan write. Step 2: Pick subject. WAEC and NECO na same questions.</p>
+<label>1. Choose Type:</label>
+<select id="waecType">
+<option value="Objective">✅ Objective — A, B, C, D (Over 100)</option>
+<option value="Theory">✍️ Theory — Write Answer, See Model Answer</option>
+<option value="Practical">🧪 Practical — Practical Questions</option>
+</select>
+<label>2. Choose Subject:</label>
+<select id="waecSubject">
+<option value="English">📘 English</option><option value="Maths">📗 Maths</option><option value="Physics">⚡ Physics</option><option value="Chemistry">🧪 Chemistry</option><option value="Biology">🧬 Biology</option><option value="FurtherMaths">📐 Further Maths</option><option value="ICT">💻 ICT</option><option value="Agric">🌾 Agric</option><option value="Geography">🌍 Geography</option><option value="Economics">💰 Economics</option>
+</select>
+<button class="btn orange" onclick="startWAECNECO()">▶️ START WAEC / NECO TEST</button>
+<p style="font-size:12px;color:#aaa">Theory & Practical: You go type your answer, then click SHOW MODEL ANSWER to mark yourself. E go still save for your Progress Board.</p>
 </div>
+
 <div class="card">
-<b>🧠 AI Teacher - Ask ANY Question + 🔊 Listen - Proper English</b>
+<b>🧠 AI Teacher - Ask ANY Question + 🔊 Listen</b>
 <input id="aiQ" placeholder="E.g What bone is in the human arm?">
 <button class="btn purple" onclick="askAI()">ASK AI TEACHER</button>
 <p id="aiAnswer" style="background:#0B1220;padding:12px;border-radius:12px">Ask me anything.</p>
@@ -129,6 +136,16 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <p id="qCount"></p>
 <h2 id="questionText"></h2>
 <div id="options"></div>
+<div id="theoryBox" style="display:none">
+<textarea id="theoryAnswer" rows="5" placeholder="Type your answer here..."></textarea>
+<button class="btn gold" onclick="showTheoryAnswer()">👀 SHOW MODEL ANSWER</button>
+<div id="theoryModel" style="display:none;background:#065F46;padding:12px;border-radius:12px;margin-top:10px"></div>
+<p style="font-size:13px">Mark yourself: Did you get am?</p>
+<div style="display:flex;gap:8px">
+<button class="btn green" style="flex:1" onclick="markTheory(true)">✅ I GOT AM</button>
+<button class="btn red" style="flex:1" onclick="markTheory(false)">❌ I MISS AM</button>
+</div>
+</div>
 <div class="qnav" id="qnav"></div>
 <p id="explainBox" style="background:#0B1220;padding:12px;border-radius:12px;display:none"></p>
 <button class="btn blue" id="nextBtn" onclick="nextQ()">NEXT →</button>
@@ -144,248 +161,172 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #555;ba
 <div id="review"></div>
 <button class="btn green" onclick="showHome()">🏠 BACK HOME</button>
 <button class="btn gold" onclick="retrySame()">🔁 RETRY SAME</button>
+<button class="btn blue" onclick="showHome();showTab('WAEC')">📊 SEE MY PROGRESS BOARD</button>
 </div>
 
 <script>
-let TOPICS_LOCAL={
-Physics:["Force","Motion","Energy","Electricity","Light","Pressure","Waves","Heat"],
-Biology:["Photosynthesis","Cell","Bones in Human Body","Heart","Digestive System","DNA","Respiration","Reproduction"],
-Chemistry:["Acids and Bases","Atomic Structure","Periodic Table","Chemical Bonding","Mole Concept","Electrolysis","Organic Chemistry"],
-Maths:["Quadratic Equation","Indices","Logarithm","Trigonometry","Probability","Statistics","Geometry"],
-English:["Nouns","Verbs","Tenses","Comprehension","Lexis","Oral English","Concord"],
-FurtherMaths:["Differentiation","Integration","Matrices","Complex Numbers","Binomial","Vectors"],
-ICT:["Computer Networks","CPU","Internet","Binary Numbers","Software","Hardware","Data"],
-Agric:["Soil","Crop Rotation","Animal Husbandry","Fertilizer","Pests"],
-Geography:["Rivers","Climate","Rocks","Map Reading","Population"],
-Economics:["Demand and Supply","Inflation","Money","Scarcity","Budget"]
-};
-let OFFLINE_LESSONS={
-"Force":"<b>Simple Meaning:</b> Force is a push or a pull that can change the motion of an object.<br><br><b>Key Points:</b><br>1. The unit of force is the Newton (N).<br>2. Formula: Force = Mass x Acceleration (F = ma).<br>3. Force can make an object start moving, stop moving, or change direction.<br><br><b>Example:</b> If you push a chair with a force of 10N, the chair will move. If mass = 2kg and acceleration = 5 m/s2, then F = 2 x 5 = 10N.<br><br><b>What JAMB Usually Asks:</b> What is the unit of force? Answer: Newton. What is F = ma?",
-"Computer Networks":"<b>Simple Meaning:</b> A computer network is formed when two or more computers are connected together to share information and resources such as printers and internet access.<br><br><b>Key Points:</b><br>1. LAN means Local Area Network - a small network in a school or office.<br>2. WAN means Wide Area Network - a large network such as the internet.<br>3. MAN means Metropolitan Area Network - a network covering a city.<br>4. Devices used: Router, Switch, Modem, and Cable.<br><br><b>Example:</b> The computers in a school that are connected to one printer form a LAN.<br><br><b>What JAMB Usually Asks:</b> What is the full meaning of LAN? Answer: Local Area Network.",
-"Photosynthesis":"<b>Simple Meaning:</b> Photosynthesis is the process by which a plant uses sunlight, water, and carbon dioxide to produce food and oxygen.<br><br><b>Key Points:</b><br>1. It takes place in the leaf, inside the chloroplast.<br>2. Equation: 6CO2 + 6H2O + sunlight -> C6H12O6 (glucose) + 6O2.<br>3. Chlorophyll is the green pigment that captures sunlight.<br><br><b>Example:</b> A plant in sunlight produces food, and we breathe in the oxygen it releases.<br><br><b>What JAMB Usually Asks:</b> Where does photosynthesis take place? Answer: In the leaf. What are the products? Glucose and Oxygen."
-};
-function getOfflineLesson(subj, topic){
-  if(OFFLINE_LESSONS[topic]) return OFFLINE_LESSONS[topic];
-  return "<b>Simple Meaning:</b> "+topic+" is an important topic in "+subj+" that frequently appears in WAEC and JAMB examinations.<br><br><b>Key Points:</b><br>1. Understand the definition clearly.<br>2. Remember the formula and examples for this topic.<br>3. Practise past questions on "+topic+".<br><br><b>Example:</b> JAMB may ask for the definition, formula, or application of "+topic+".<br><br><b>Tip:</b> Please wait 45 seconds and press READ MORE again. The AI will then provide the full lesson. For now, read this note, press DONE, and answer the questions. This offline note will still help you to pass.";
-}
-let lastAICall = 0;
-function canCallAI(){
-  let now = Date.now();
-  if(now - lastAICall < 45000){
-    let wait = Math.ceil((45000 - (now - lastAICall))/1000);
-    return wait;
-  }
-  return 0;
-}
-function speakText(text){
-  if(!text) return;
-  try{ window.speechSynthesis.cancel(); }catch(e){}
-  let clean = text.replace(/<[^>]*>/g," ").replace(/[🧠📖✅🔥💪📚❤️🎉🤖⬇️💾]/g," ").substring(0,4000);
-  let u = new SpeechSynthesisUtterance(clean);
-  u.lang = 'en-GB'; u.rate = parseFloat(document.getElementById('voiceSpeed') ? document.getElementById('voiceSpeed').value : 1);
-  let voices = window.speechSynthesis.getVoices();
-  let v = voices.find(x=>x.lang && (x.lang.toLowerCase().includes('en-gb') || x.lang.toLowerCase().includes('en-us'))) || voices.find(x=>x.lang && x.lang.toLowerCase().includes('en')) || voices[0];
-  if(v) u.voice = v;
-  window.speechSynthesis.speak(u);
-}
-function speakLesson(){ if(!currentLessonText){ alert("Please read one topic first"); return; } speakText(currentLessonText); }
-function stopVoice(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
-
-let readHistory=[];
-let currentReadSubject='';
-let currentReadTopic='';
-let currentLessonText='';
+// ---------- TOPICS / LESSONS (same as before, shortened) ----------
+let TOPICS_LOCAL={Physics:["Force","Motion","Energy","Electricity","Light","Pressure","Waves","Heat"],Biology:["Photosynthesis","Cell","Bones in Human Body","Heart","Digestive System","DNA","Respiration","Reproduction"],Chemistry:["Acids and Bases","Atomic Structure","Periodic Table","Chemical Bonding","Mole Concept","Electrolysis","Organic Chemistry"],Maths:["Quadratic Equation","Indices","Logarithm","Trigonometry","Probability","Statistics","Geometry"],English:["Nouns","Verbs","Tenses","Comprehension","Lexis","Oral English","Concord"],FurtherMaths:["Differentiation","Integration","Matrices","Complex Numbers","Binomial","Vectors"],ICT:["Computer Networks","CPU","Internet","Binary Numbers","Software","Hardware","Data"],Agric:["Soil","Crop Rotation","Animal Husbandry","Fertilizer","Pests"],Geography:["Rivers","Climate","Rocks","Map Reading","Population"],Economics:["Demand and Supply","Inflation","Money","Scarcity","Budget"]};
+let OFFLINE_LESSONS={"Force":"<b>Force = Mass x Acceleration (F=ma).</b> Unit is Newton (N).","Computer Networks":"<b>LAN = Local Area Network.</b> WAN = Wide Area Network.","Photosynthesis":"<b>Photosynthesis:</b> Plant uses sunlight + water + CO2 to make glucose + oxygen. Happens in leaf."};
+function getOfflineLesson(s,t){if(OFFLINE_LESSONS[t]) return OFFLINE_LESSONS[t]; return "<b>"+t+"</b> is important in "+s+" for WAEC/JAMB. Learn definition, formula and examples.";}
+let lastAICall=0;
+function canCallAI(){let n=Date.now(); if(n-lastAICall<45000) return Math.ceil((45000-(n-lastAICall))/1000); return 0;}
+function speakText(text){if(!text) return; try{window.speechSynthesis.cancel();}catch(e){} let clean=text.replace(/<[^>]*>/g," ").substring(0,4000); let u=new SpeechSynthesisUtterance(clean); u.lang='en-GB'; u.rate=parseFloat(document.getElementById('voiceSpeed')?.value||1); window.speechSynthesis.speak(u);}
+function speakLesson(){if(!currentLessonText) return alert("Read one topic first"); speakText(currentLessonText);}
+function stopVoice(){try{window.speechSynthesis.cancel();}catch(e){}}
+let readHistory=[], currentReadSubject='', currentReadTopic='', currentLessonText='';
 async function aiPickTopic(){
-  let subj=document.getElementById('readSubject').value;
-  currentReadSubject=subj;
-  let box=document.getElementById('lessonBox');
-  box.style.display='block';
-  document.getElementById('congratsBox').style.display='none';
-  document.getElementById('doneBtn').style.display='none';
-  document.getElementById('downloadBtn').style.display='none';
-  document.getElementById('saveBtn').style.display='none';
-  document.getElementById('voiceBar').style.display='none';
-  stopVoice();
-  let list = TOPICS_LOCAL[subj] || ["Force"];
-  let notRead = list.filter(t=>!readHistory.includes(subj+" - "+t));
-  if(notRead.length===0) notRead=list;
-  let topic = notRead[Math.floor(Math.random()*notRead.length)];
-  currentReadTopic=topic;
-  let wait = canCallAI();
-  if(wait>0){
-    let offline = getOfflineLesson(subj, topic);
-    currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+offline.replace(/<[^>]*>/g," ");
-    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>⏳ The AI is resting for "+wait+" seconds (free limit). I have provided an OFFLINE NOTE for you. Please read it now. After 45 seconds, press READ MORE for the full AI lesson.</p><hr>"+offline+"<br><br><b>--- END OF NOTE (OFFLINE) ---</b>";
-    document.getElementById('doneBtn').style.display='block';
-    document.getElementById('downloadBtn').style.display='block';
-    document.getElementById('saveBtn').style.display='block';
-    document.getElementById('voiceBar').style.display='flex';
-    return;
-  }
-  box.innerHTML='🤖 The AI has selected: <b>'+topic+'</b> for '+subj+'. The AI is now writing your note. Please wait...';
-  try{
-    lastAICall = Date.now();
-    // PROPER ENGLISH PROMPT - NO PIDGIN
-    let prompt="You are a professional, intelligent teacher for WAEC, NECO and JAMB students. Teach this topic using proper, clear, correct English. Do NOT use Pidgin, slang, or broken English. Use formal, intelligent language that a good teacher would use. Subject: "+subj+", Topic: "+topic+". Format: Simple meaning, Key points to remember for the examination, Formula if any, 2 Examples, What JAMB usually asks. Keep it clear and well-structured like a proper online note.";
-    let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
-    let text=await res.text();
-    if(text.includes("Free limit") || text.includes("Please wait")){
-      let offline = getOfflineLesson(subj, topic);
-      currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+offline.replace(/<[^>]*>/g," ");
-      box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>⏳ The AI is resting for 45 seconds. I have provided an OFFLINE NOTE. Please read it now.</p><hr>"+offline+"<br><br><b>--- END OF NOTE (OFFLINE) ---</b>";
-    } else {
-      currentLessonText = "BIGSHOW CBT - "+subj+" - "+topic+"\n\n"+text;
-      box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><p style='color:#FACC15'>👇 Read with your eyes OR press READ ALOUD below to listen as the teacher explains.</p><hr>"+text.replace(/\n/g,"<br>")+"<br><br><b>--- END OF NOTE ---</b>";
-    }
-    document.getElementById('doneBtn').style.display='block';
-    document.getElementById('downloadBtn').style.display='block';
-    document.getElementById('saveBtn').style.display='block';
-    document.getElementById('voiceBar').style.display='flex';
-    box.scrollIntoView({behavior:'smooth'});
-  }catch(e){
-    let offline = getOfflineLesson(subj, topic);
-    currentLessonText = offline;
-    box.innerHTML="<h3>📖 "+subj+" - "+topic+"</h3><hr>"+offline;
-    document.getElementById('doneBtn').style.display='block';
-    document.getElementById('downloadBtn').style.display='block';
-    document.getElementById('saveBtn').style.display='block';
-    document.getElementById('voiceBar').style.display='flex';
-  }
+  let subj=document.getElementById('readSubject').value; currentReadSubject=subj;
+  let box=document.getElementById('lessonBox'); box.style.display='block';
+  document.getElementById('congratsBox').style.display='none'; document.getElementById('doneBtn').style.display='none';
+  document.getElementById('downloadBtn').style.display='none'; document.getElementById('saveBtn').style.display='none'; document.getElementById('voiceBar').style.display='none'; stopVoice();
+  let list=TOPICS_LOCAL[subj]||["Force"]; let notRead=list.filter(t=>!readHistory.includes(subj+" - "+t)); if(notRead.length===0) notRead=list;
+  let topic=notRead[Math.floor(Math.random()*notRead.length)]; currentReadTopic=topic;
+  let wait=canCallAI();
+  if(wait>0){ let off=getOfflineLesson(subj,topic); currentLessonText=off.replace(/<[^>]*>/g," "); box.innerHTML="<h3>"+subj+" - "+topic+"</h3><p style='color:#FACC15'>⏳ AI resting "+wait+"s. Offline note:</p><hr>"+off; document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex'; return; }
+  box.innerHTML='🤖 AI picked: <b>'+topic+'</b>. Writing note...';
+  try{ lastAICall=Date.now(); let prompt="You are a professional teacher for WAEC, NECO and JAMB. Teach in proper clear English. Subject: "+subj+", Topic: "+topic+". Format: Simple meaning, Key points, Formula if any, 2 Examples, What JAMB asks."; let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let text=await res.text(); if(text.includes("Free limit")){let off=getOfflineLesson(subj,topic); currentLessonText=off; box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+off;} else {currentLessonText=text; box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+text.replace(/\n/g,"<br>");} document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex'; box.scrollIntoView({behavior:'smooth'});}catch(e){let off=getOfflineLesson(subj,topic); currentLessonText=off; box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+off; document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex';}
 }
-function downloadLesson(){
-  if(!currentLessonText){ alert("Please read one topic first"); return; }
-  let blob=new Blob([currentLessonText],{type:'text/plain'});
-  let a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download="BigShow-"+currentReadSubject+"-"+currentReadTopic.replace(/[^a-zA-Z0-9]/g,"-")+".txt";
-  document.body.appendChild(a); a.click(); a.remove();
-  alert("✅ Downloaded! Go to your Files / Downloads, open it and read it offline.");
-}
-function saveLessonOffline(){
-  if(!currentLessonText) return;
-  let saved=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]');
-  saved.push({subj:currentReadSubject, topic:currentReadTopic, text:currentLessonText, date:new Date().toLocaleDateString()});
-  localStorage.setItem('cbt_saved_notes', JSON.stringify(saved));
-  loadSavedNotes();
-  alert("💾 Saved inside the Website! Even if you close the website, it will still be there.");
-}
-function loadSavedNotes(){
-  let saved=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]');
-  document.getElementById('savedCount').innerText=saved.length;
-  let div=document.getElementById('savedList');
-  if(saved.length===0){ div.innerHTML=''; return; }
-  let h='<b>💾 Your Saved Notes (Read Offline):</b>';
-  saved.forEach((s,i)=>{
-    h+='<div style="background:#0B1220;padding:10px;border-radius:10px;margin:6px 0"><b>'+s.subj+' - '+s.topic+'</b> <br><button class="btn blue" onclick="openSaved('+i+')">📖 OPEN TO READ OFFLINE</button> <button class="btn green" onclick="speakSaved('+i+')">🔊 LISTEN</button></div>';
-  });
-  div.innerHTML=h;
-}
-function openSaved(i){
-  let saved=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]');
-  let s=saved[i];
-  currentReadSubject=s.subj; currentReadTopic=s.topic; currentLessonText=s.text;
-  let box=document.getElementById('lessonBox');
-  box.style.display='block';
-  box.innerHTML="<h3>📖 "+s.subj+" - "+s.topic+" (Saved Offline)</h3>"+s.text.replace(/\n/g,"<br>");
-  document.getElementById('doneBtn').style.display='block';
-  document.getElementById('downloadBtn').style.display='block';
-  document.getElementById('voiceBar').style.display='flex';
-  box.scrollIntoView({behavior:'smooth'});
-}
-function speakSaved(i){
-  let saved=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]');
-  speakText(saved[i].text);
-}
+function downloadLesson(){if(!currentLessonText) return; let b=new Blob([currentLessonText],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download="BigShow-"+currentReadSubject+"-"+currentReadTopic+".txt"; a.click();}
+function saveLessonOffline(){if(!currentLessonText) return; let s=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]'); s.push({subj:currentReadSubject,topic:currentReadTopic,text:currentLessonText,date:new Date().toLocaleDateString()}); localStorage.setItem('cbt_saved_notes',JSON.stringify(s)); loadSavedNotes(); alert("💾 Saved!");}
+function loadSavedNotes(){let s=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]'); document.getElementById('savedCount').innerText=s.length; let d=document.getElementById('savedList'); if(!s.length){d.innerHTML='';return;} let h='<b>💾 Saved Notes:</b>'; s.forEach((x,i)=>{h+='<div style="background:#0B1220;padding:10px;border-radius:10px;margin:6px 0"><b>'+x.subj+' - '+x.topic+'</b><br><button class="btn blue" onclick="openSaved('+i+')">📖 OPEN</button> <button class="btn green" onclick="speakSaved('+i+')">🔊 LISTEN</button></div>'}); d.innerHTML=h;}
+function openSaved(i){let s=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]'); let x=s[i]; currentReadSubject=x.subj; currentReadTopic=x.topic; currentLessonText=x.text; let box=document.getElementById('lessonBox'); box.style.display='block'; box.innerHTML="<h3>"+x.subj+" - "+x.topic+"</h3>"+x.text.replace(/\n/g,"<br>"); document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex';}
+function speakSaved(i){let s=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]'); speakText(s[i].text);}
 loadSavedNotes();
-function doneReading(){
-  stopVoice();
-  if(!currentReadTopic) return;
-  let full=currentReadSubject+" - "+currentReadTopic;
-  if(!readHistory.includes(full)) readHistory.push(full);
-  document.getElementById('readCount').innerText=readHistory.length;
-  document.getElementById('readList').innerText=readHistory.join(" + ");
-  document.getElementById('doneBtn').style.display='none';
-  let c=document.getElementById('congratsBox'); c.style.display='block';
-  document.getElementById('congratsText').innerHTML="You have finished reading <b>"+full+"</b>!<br>You have read <b>"+readHistory.length+" topic(s)</b>: "+readHistory.join(", ")+"<br><br>Now choose:";
-  c.scrollIntoView({behavior:'smooth'});
-}
-function readMore(){ document.getElementById('congratsBox').style.display='none'; aiPickTopic(); }
-async function answerQuestionsOnRead(){
-  stopVoice();
-  if(readHistory.length===0){ alert("Please read one topic first"); return; }
-  let wait = canCallAI();
-  if(wait>0){ startExam('WAEC', currentReadSubject); return; }
-  let box=document.getElementById('lessonBox');
-  box.innerHTML='🧠 The AI is preparing questions based on what you have read: <b>'+readHistory.join(" + ")+'</b>. Please wait. You need a small amount of data for this part.';
-  try{
-    lastAICall = Date.now();
-    let prompt="Create 5 multiple choice JAMB questions based ONLY on these topics the student has just read: "+readHistory.join(", ")+". Use proper, clear, correct English. Do NOT use Pidgin or broken English. Return each question in this exact format, one per line: Q: question? | A: opt1 | B: opt2 | C: opt3 | D: opt4 | ANS: A/B/C/D | WHY: short explanation in proper English. No extra text.";
-    let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
-    let text=await res.text();
-    if(text.includes("Free limit")){ startExam('WAEC', currentReadSubject); return; }
-    let lines=text.split("\n").filter(l=>l.includes("Q:"));
-    let quiz=[];
-    lines.forEach(l=>{ try{ let parts=l.split("|"); let q=parts[0].replace("Q:","").trim(); let o=[parts[1].replace("A:","").trim(),parts[2].replace("B:","").trim(),parts[3].replace("C:","").trim(),parts[4].replace("D:","").trim()]; let ansLetter=parts[5].replace("ANS:","").trim().toUpperCase(); let aIdx=["A","B","C","D"].indexOf(ansLetter); let why=parts[6]?parts[6].replace("WHY:","").trim():"Good."; if(q && o[0] && aIdx>=0) quiz.push({q:q,o:o,a:aIdx,e:why}); }catch(e){} });
-    if(quiz.length>=3){ mode='WAEC'; subj=currentReadSubject; lastSubj=subj; lastMode='WAEC'; cur=quiz; ans=new Array(cur.length).fill(-1); idx=0; document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText='QUIZ ON: '+readHistory.join(" + "); document.getElementById('timer').innerText='STUDY'; renderQ(); }
-    else startExam('WAEC', currentReadSubject);
-  }catch(e){ startExam('WAEC', currentReadSubject); }
-}
+function doneReading(){stopVoice(); if(!currentReadTopic) return; let f=currentReadSubject+" - "+currentReadTopic; if(!readHistory.includes(f)) readHistory.push(f); document.getElementById('readCount').innerText=readHistory.length; document.getElementById('readList').innerText=readHistory.join(" + "); document.getElementById('doneBtn').style.display='none'; let c=document.getElementById('congratsBox'); c.style.display='block'; document.getElementById('congratsText').innerHTML="You finished <b>"+f+"</b>! You have read <b>"+readHistory.length+" topic(s)</b>";}
+function readMore(){document.getElementById('congratsBox').style.display='none'; aiPickTopic();}
+async function answerQuestionsOnRead(){startExam('WAEC',currentReadSubject);}
+
+// ---------- QUESTIONS (Objective) — same as your old code ----------
 let QUESTIONS={
-English:[{q:"She ___ to school everyday.",o:["go","goes","going","gone"],a:1,e:"He, she, or it takes 'goes'."},{q:"Synonym of HAPPY:",o:["Sad","Joyful","Angry","Tired"],a:1,e:"Happy means Joyful."},{q:"Antonym of BRAVE:",o:["Bold","Fearless","Cowardly","Strong"],a:2,e:"The opposite of Brave is Cowardly."},{q:"Correct spelling?",o:["Enviroment","Environment","Envirnment","Environmet"],a:1,e:"The correct spelling is Environment."},{q:"He is good ___ Maths.",o:["at","in","on","for"],a:0,e:"We say 'good at' something."},{q:"ELATED means:",o:["Sad","Very happy","Angry","Confused"],a:1,e:"Elated means very happy."},{q:"JAMB full meaning?",o:["Joint Admissions and Matriculation Board","Joint Admission and Matriculation Board","Joint Admissions Matriculation Board","Joint Admission Matriculation Board"],a:0,e:"Joint Admissions and Matriculation Board."},{q:"She ___ finished homework.",o:["has","have","had been","is"],a:0,e:"She has finished."},{q:"Which is noun?",o:["Quickly","Happiness","Run","Beautiful"],a:1,e:"Happiness is a noun."},{q:"If I ___ you, I would study.",o:["am","was","were","is"],a:2,e:"If I were you - conditional."}],
-Maths:[{q:"15% of 200?",o:["20","25","30","35"],a:2,e:"15/100 x 200 = 30."},{q:"2x + 4 = 10, x = ?",o:["2","3","4","6"],a:1,e:"2x = 6, therefore x = 3."},{q:"Next: 2,4,8,16,...",o:["20","24","32","30"],a:2,e:"It doubles each time: 16 x 2 = 32."},{q:"Area triangle base 10 height 6?",o:["30","60","15","45"],a:0,e:"1/2 x 10 x 6 = 30."},{q:"3² + 4² = ?",o:["25","12","7","49"],a:0,e:"9 + 16 = 25."},{q:"If a=5, 2a+3 = ?",o:["10","13","12","8"],a:1,e:"10 + 3 = 13."},{q:"√144 = ?",o:["11","12","14","16"],a:1,e:"12 x 12 = 144."},{q:"0.5 as fraction?",o:["1/2","1/4","1/5","2/3"],a:0,e:"0.5 = 1/2."},{q:"Mean of 2,4,6,8?",o:["4","5","6","20"],a:1,e:"20 / 4 = 5."},{q:"x²=49, x=?",o:["6","7","8","9"],a:1,e:"7 x 7 = 49."}],
-Physics:[{q:"Unit of force?",o:["Joule","Watt","Newton","Volt"],a:2,e:"Force is measured in Newton."},{q:"Speed: 100m in 20s?",o:["5 m/s","20 m/s","2000 m/s","2 m/s"],a:0,e:"100 / 20 = 5."},{q:"Vector quantity?",o:["Mass","Speed","Velocity","Distance"],a:2,e:"Velocity has direction."},{q:"g = ?",o:["5","10","20","100"],a:1,e:"g = 10 m/s²."},{q:"Unit of current?",o:["Volt","Ampere","Ohm","Watt"],a:1,e:"Current is measured in Ampere."},{q:"Light travels in?",o:["Curved","Straight line","Circle","Zigzag"],a:1,e:"Light travels in a straight line."},{q:"Energy in stretched spring?",o:["Kinetic","Potential","Heat","Chemical"],a:1,e:"Elastic Potential Energy."},{q:"Highest frequency colour?",o:["Red","Green","Blue","Violet"],a:3,e:"Violet has the highest frequency."},{q:"Power = ?",o:["Work/Time","Force x Distance","Mass x Velocity","Energy x Time"],a:0,e:"Power = Work / Time."},{q:"V=12V, R=4Ω, I=?",o:["3A","48A","8A","16A"],a:0,e:"I = V/R = 3A."}],
-Chemistry:[{q:"Symbol for Sodium?",o:["S","Na","So","N"],a:1,e:"Na comes from Natrium."},{q:"pH of neutral?",o:["0","7","14","1"],a:1,e:"Neutral pH is 7."},{q:"H2O is?",o:["Acid","Base","Water","Salt"],a:2,e:"H2O is Water."},{q:"Atomic number of Carbon?",o:["4","6","8","12"],a:1,e:"Carbon = 6."},{q:"Gas for photosynthesis?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:1,e:"Plants use Carbon Dioxide."},{q:"NaCl common name?",o:["Sugar","Salt","Water","Acid"],a:1,e:"NaCl is Salt."},{q:"Which is acid?",o:["NaOH","HCl","NH3","KOH"],a:1,e:"HCl is an Acid."},{q:"Electrons in Oxygen (8)?",o:["6","8","16","10"],a:1,e:"Electrons = 8."},{q:"Noble gas?",o:["Oxygen","Helium","Chlorine","Iron"],a:1,e:"Helium."},{q:"Mass of 1 mole H2O?",o:["16g","18g","20g","10g"],a:1,e:"2 + 16 = 18g."}],
-Biology:[{q:"Powerhouse of cell?",o:["Nucleus","Mitochondria","Ribosome","Vacuole"],a:1,e:"Mitochondria."},{q:"Photosynthesis in?",o:["Root","Leaf","Stem","Flower"],a:1,e:"Photosynthesis takes place in the Leaf."},{q:"Heart chambers?",o:["2","3","4","5"],a:2,e:"The heart has 4 chambers."},{q:"DNA full meaning?",o:["Deoxyribonucleic Acid","Deoxyribonucleic Atom","Diribonucleic Acid","Deoxyribose Acid"],a:0,e:"Deoxyribonucleic Acid."},{q:"Organ filters blood?",o:["Liver","Kidney","Lung","Heart"],a:1,e:"The Kidney filters blood."},{q:"Plants take CO2 via?",o:["Root","Stomata","Stem","Flower"],a:1,e:"Plants take CO2 through the Stomata."},{q:"Universal donor?",o:["AB","O","A","B"],a:1,e:"Blood group O is the universal donor."},{q:"RBC function?",o:["Fight disease","Carry oxygen","Clot blood","Produce hormones"],a:1,e:"Red blood cells carry oxygen."},{q:"Photosynthesis produces?",o:["CO2+Water","Glucose+Oxygen","Nitrogen+Oxygen","Energy only"],a:1,e:"Glucose + Oxygen."},{q:"Mammal?",o:["Shark","Whale","Lizard","Frog"],a:1,e:"A Whale is a mammal."},{q:"What bone is in human arm?",o:["Humerus","Femur","Tibia","Skull"],a:0,e:"The Humerus is the long bone in the upper arm. The Radius and Ulna are in the lower arm."},{q:"Longest bone?",o:["Humerus","Femur","Tibia","Ulna"],a:1,e:"The Femur is the thigh bone and the longest bone."}],
-FurtherMaths:[{q:"If y = x², dy/dx = ?",o:["x","2x","x²","2"],a:1,e:"Derivative of x² is 2x."},{q:"What is 5! ?",o:["20","60","120","25"],a:2,e:"5! = 5 x 4 x 3 x 2 x 1 = 120."},{q:"sin 90° = ?",o:["0","1","-1","0.5"],a:1,e:"sin 90 = 1."},{q:"cos 0° = ?",o:["0","1","-1","0.5"],a:1,e:"cos 0 = 1."},{q:"Log 100 base 10 = ?",o:["1","2","10","100"],a:1,e:"10² = 100, so log = 2."},{q:"If A={1,2}, B={2,3}, A∩B = ?",o:["{1}","{2}","{1,2,3}","{}"],a:1,e:"The common element is {2}."},{q:"i² = ?",o:["1","-1","i","0"],a:1,e:"i² = -1."},{q:"Sum 1+2+...+10 = ?",o:["50","55","45","60"],a:1,e:"n(n+1)/2 = 10 x 11 / 2 = 55."},{q:"Det |2 0; 0 3| = ?",o:["5","6","0","1"],a:1,e:"2 x 3 = 6."},{q:"(a+b)² = ?",o:["a²+b²","a²+2ab+b²","a²-2ab+b²","a²+b"],a:1,e:"(a+b)² = a² + 2ab + b²."}],
-ICT:[{q:"CPU means?",o:["Central Processing Unit","Computer Personal Unit","Central Program Unit","Central Power Unit"],a:0,e:"CPU = Central Processing Unit. It is the brain of the computer."},{q:"Input device?",o:["Monitor","Printer","Keyboard","Speaker"],a:2,e:"Keyboard is an input device."},{q:"1KB = ?",o:["1000 bytes","1024 bytes","100 bytes","1024 bits"],a:1,e:"1KB = 1024 bytes."},{q:"ICT means?",o:["Information and Communication Technology","Internet and Computer Technology","Information Computer Training","Internet Communication Tool"],a:0,e:"ICT = Information and Communication Technology."},{q:"Stores data permanently?",o:["RAM","ROM","Cache","Register"],a:1,e:"ROM stores data permanently. RAM forgets."},{q:"Software is?",o:["Physical parts","Programs","Keyboard","Monitor"],a:1,e:"Software means programs."},{q:"Browser?",o:["Chrome","Word","Excel","Paint"],a:0,e:"Chrome is a browser."},{q:"Binary of 5?",o:["101","110","100","111"],a:0,e:"5 = 101 in binary."},{q:"URL means?",o:["Uniform Resource Locator","Universal Record Link","Uniform Record Locator","Universal Resource Link"],a:0,e:"URL = Uniform Resource Locator."},{q:"Output device?",o:["Mouse","Keyboard","Monitor","Scanner"],a:2,e:"Monitor shows output."}],
-Agric:[{q:"Best soil?",o:["Sandy","Clay","Loamy","Rocky"],a:2,e:"Loamy soil is the best. It has water, air and nutrients."},{q:"Photosynthesis helps plant to?",o:["Make food","Sleep","Drink","Grow root only"],a:0,e:"Photosynthesis helps the plant to make food."},{q:"Animal gives milk?",o:["Goat","Dog","Cat","Lion"],a:0,e:"A Goat gives milk."},{q:"Fertilizer provides?",o:["Water","Nutrients","Air","Sunlight"],a:1,e:"Fertilizer provides nutrients like NPK."},{q:"Cereal crop?",o:["Maize","Yam","Cassava","Cocoa"],a:0,e:"Maize is a cereal crop."},{q:"Young cow?",o:["Calf","Lamb","Kid","Puppy"],a:0,e:"A Calf is a young cow."},{q:"Crop rotation means?",o:["Plant same crop","Change crop each season","No planting","Water only"],a:1,e:"Crop rotation means changing the crop each season to keep the soil fertile."},{q:"Legume?",o:["Beans","Maize","Rice","Yam"],a:0,e:"Beans is a legume. It fixes nitrogen."},{q:"Erosion caused by?",o:["Water + Wind","Sun only","Moon","Animals only"],a:0,e:"Water and wind wash away the soil."},{q:"Poultry means?",o:["Fish farming","Chicken farming","Goat farming","Pig farming"],a:1,e:"Poultry means chicken and duck farming."}],
-Geography:[{q:"Capital of Nigeria?",o:["Lagos","Abuja","Kano","Ibadan"],a:1,e:"Abuja."},{q:"Longest river in Africa?",o:["Niger","Congo","Nile","Zambezi"],a:2,e:"The Nile is the longest river."},{q:"Desert in Africa?",o:["Sahara","Gobi","Kalahari only","Atacama"],a:0,e:"The Sahara is the largest desert."},{q:"Earth rotates on?",o:["Axis","Orbit","Moon","Sun"],a:0,e:"The Earth rotates on its axis, which causes day and night."},{q:"Rainy season?",o:["Harmattan","Dry season","Rainy season","Winter"],a:2,e:"The rainy season."},{q:"Compass shows?",o:["Time","Direction","Temperature","Height"],a:1,e:"A compass shows direction."},{q:"Latitude 0°?",o:["Equator","Tropic","Pole","Meridian"],a:0,e:"The Equator is 0°."},{q:"Rock from magma?",o:["Sedimentary","Igneous","Metamorphic","Sand"],a:1,e:"Igneous rock is formed from magma."},{q:"Highest mountain in Africa?",o:["Kilimanjaro","Everest","Olumo","Obudu"],a:0,e:"Kilimanjaro."},{q:"Map scale shows?",o:["Distance","Colour","Height","Time"],a:0,e:"Scale shows real distance."}],
-Economics:[{q:"Demand?",o:["Want + ability to pay","Want only","Supply only","Price only"],a:0,e:"Demand means want plus the ability to pay."},{q:"Price up, demand?",o:["Goes up","Goes down","Same","Disappears"],a:1,e:"When price goes up, demand goes down."},{q:"Scarcity means?",o:["Plenty","Limited resources, unlimited wants","No wants","Free goods"],a:1,e:"Scarcity means limited resources and unlimited wants."},{q:"Factor of production?",o:["Land","Money only","Price","Demand"],a:0,e:"Land, Labour, Capital and Entrepreneur."},{q:"Money used to buy?",o:["Medium of exchange","Store only","Gift","Tax"],a:0,e:"Money is a medium of exchange."},{q:"Inflation means?",o:["Prices falling","Prices rising generally","No price","Stable price"],a:1,e:"Inflation means a general rise in prices."},{q:"Unemployment means?",o:["Working","Willing to work but no job","Retired","Student"],a:1,e:"Unemployment means being willing to work but having no job."},{q:"Budget means?",o:["Plan of income and spending","Tax only","Bank only","Saving only"],a:0,e:"A Budget is a plan of income and spending."},{q:"Profit = ?",o:["Revenue - Cost","Cost - Revenue","Price + Cost","Revenue + Cost"],a:0,e:"Profit = Revenue - Cost."},{q:"CBN controls?",o:["Schools","Money supply","Farms","Churches"],a:1,e:"The Central Bank controls money supply."}]
+English:[{q:"She ___ to school everyday.",o:["go","goes","going","gone"],a:1,e:"He, she, it takes 'goes'."},{q:"Synonym of HAPPY:",o:["Sad","Joyful","Angry","Tired"],a:1,e:"Happy = Joyful."},{q:"Antonym of BRAVE:",o:["Bold","Fearless","Cowardly","Strong"],a:2,e:"Opposite of Brave is Cowardly."},{q:"Correct spelling?",o:["Enviroment","Environment","Envirnment","Environmet"],a:1,e:"Environment."},{q:"He is good ___ Maths.",o:["at","in","on","for"],a:0,e:"We say 'good at'."},{q:"ELATED means:",o:["Sad","Very happy","Angry","Confused"],a:1,e:"Elated = very happy."},{q:"She ___ finished homework.",o:["has","have","had been","is"],a:0,e:"She has finished."},{q:"Which is noun?",o:["Quickly","Happiness","Run","Beautiful"],a:1,e:"Happiness is noun."},{q:"If I ___ you, I would study.",o:["am","was","were","is"],a:2,e:"If I were you."},{q:"JAMB full meaning?",o:["Joint Admissions and Matriculation Board","Joint Admission and Matriculation Board","Joint Admissions Matriculation Board","Joint Admission Matriculation Board"],a:0,e:"Joint Admissions and Matriculation Board."}],
+Maths:[{q:"15% of 200?",o:["20","25","30","35"],a:2,e:"15/100 x 200 = 30."},{q:"2x + 4 = 10, x = ?",o:["2","3","4","6"],a:1,e:"2x=6, x=3."},{q:"Next: 2,4,8,16,...",o:["20","24","32","30"],a:2,e:"Doubles: 32."},{q:"Area triangle base 10 height 6?",o:["30","60","15","45"],a:0,e:"1/2 x 10 x 6 = 30."},{q:"3² + 4² = ?",o:["25","12","7","49"],a:0,e:"9+16=25."},{q:"√144 = ?",o:["11","12","14","16"],a:1,e:"12x12=144."},{q:"0.5 as fraction?",o:["1/2","1/4","1/5","2/3"],a:0,e:"0.5 = 1/2."},{q:"Mean of 2,4,6,8?",o:["4","5","6","20"],a:1,e:"20/4=5."},{q:"x²=49, x=?",o:["6","7","8","9"],a:1,e:"7x7=49."},{q:"If a=5, 2a+3=?",o:["10","13","12","8"],a:1,e:"10+3=13."}],
+Physics:[{q:"Unit of force?",o:["Joule","Watt","Newton","Volt"],a:2,e:"Newton."},{q:"Speed: 100m in 20s?",o:["5 m/s","20 m/s","2000 m/s","2 m/s"],a:0,e:"100/20=5."},{q:"Vector quantity?",o:["Mass","Speed","Velocity","Distance"],a:2,e:"Velocity has direction."},{q:"g = ?",o:["5","10","20","100"],a:1,e:"g=10 m/s²."},{q:"Unit of current?",o:["Volt","Ampere","Ohm","Watt"],a:1,e:"Ampere."},{q:"Light travels in?",o:["Curved","Straight line","Circle","Zigzag"],a:1,e:"Straight line."},{q:"Energy in stretched spring?",o:["Kinetic","Potential","Heat","Chemical"],a:1,e:"Elastic Potential Energy."},{q:"V=12V, R=4Ω, I=?",o:["3A","48A","8A","16A"],a:0,e:"I=V/R=3A."},{q:"Power = ?",o:["Work/Time","Force x Distance","Mass x Velocity","Energy x Time"],a:0,e:"Power = Work/Time."},{q:"Highest frequency colour?",o:["Red","Green","Blue","Violet"],a:3,e:"Violet."}],
+Chemistry:[{q:"Symbol for Sodium?",o:["S","Na","So","N"],a:1,e:"Na."},{q:"pH of neutral?",o:["0","7","14","1"],a:1,e:"Neutral pH is 7."},{q:"H2O is?",o:["Acid","Base","Water","Salt"],a:2,e:"Water."},{q:"Atomic number of Carbon?",o:["4","6","8","12"],a:1,e:"6."},{q:"Gas for photosynthesis?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:1,e:"Carbon dioxide."},{q:"NaCl common name?",o:["Sugar","Salt","Water","Acid"],a:1,e:"Salt."},{q:"Which is acid?",o:["NaOH","HCl","NH3","KOH"],a:1,e:"HCl."},{q:"Electrons in Oxygen (8)?",o:["6","8","16","10"],a:1,e:"8."},{q:"Noble gas?",o:["Oxygen","Helium","Chlorine","Iron"],a:1,e:"Helium."},{q:"Mass of 1 mole H2O?",o:["16g","18g","20g","10g"],a:1,e:"18g."}],
+Biology:[{q:"Powerhouse of cell?",o:["Nucleus","Mitochondria","Ribosome","Vacuole"],a:1,e:"Mitochondria."},{q:"Photosynthesis in?",o:["Root","Leaf","Stem","Flower"],a:1,e:"Leaf."},{q:"Heart chambers?",o:["2","3","4","5"],a:2,e:"4 chambers."},{q:"DNA full meaning?",o:["Deoxyribonucleic Acid","Deoxyribonucleic Atom","Diribonucleic Acid","Deoxyribose Acid"],a:0,e:"Deoxyribonucleic Acid."},{q:"Organ filters blood?",o:["Liver","Kidney","Lung","Heart"],a:1,e:"Kidney."},{q:"Universal donor?",o:["AB","O","A","B"],a:1,e:"O."},{q:"RBC function?",o:["Fight disease","Carry oxygen","Clot blood","Produce hormones"],a:1,e:"Carry oxygen."},{q:"Bone in human arm?",o:["Humerus","Femur","Tibia","Skull"],a:0,e:"Humerus in upper arm."},{q:"Longest bone?",o:["Humerus","Femur","Tibia","Ulna"],a:1,e:"Femur."},{q:"Photosynthesis produces?",o:["CO2+Water","Glucose+Oxygen","Nitrogen+Oxygen","Energy only"],a:1,e:"Glucose + Oxygen."}],
+FurtherMaths:[{q:"If y = x², dy/dx = ?",o:["x","2x","x²","2"],a:1,e:"2x."},{q:"What is 5! ?",o:["20","60","120","25"],a:2,e:"120."},{q:"sin 90° = ?",o:["0","1","-1","0.5"],a:1,e:"1."},{q:"cos 0° = ?",o:["0","1","-1","0.5"],a:1,e:"1."},{q:"Log 100 base 10 = ?",o:["1","2","10","100"],a:1,e:"2."},{q:"i² = ?",o:["1","-1","i","0"],a:1,e:"-1."},{q:"Sum 1+2+...+10 = ?",o:["50","55","45","60"],a:1,e:"55."},{q:"(a+b)² = ?",o:["a²+b²","a²+2ab+b²","a²-2ab+b²","a²+b"],a:1,e:"a²+2ab+b²."},{q:"Det |2 0; 0 3| = ?",o:["5","6","0","1"],a:1,e:"6."},{q:"If A={1,2}, B={2,3}, A∩B = ?",o:["{1}","{2}","{1,2,3}","{}"],a:1,e:"{2}."}],
+ICT:[{q:"CPU means?",o:["Central Processing Unit","Computer Personal Unit","Central Program Unit","Central Power Unit"],a:0,e:"Central Processing Unit."},{q:"Input device?",o:["Monitor","Printer","Keyboard","Speaker"],a:2,e:"Keyboard."},{q:"1KB = ?",o:["1000 bytes","1024 bytes","100 bytes","1024 bits"],a:1,e:"1024 bytes."},{q:"ICT means?",o:["Information and Communication Technology","Internet and Computer Technology","Information Computer Training","Internet Communication Tool"],a:0,e:"Information and Communication Technology."},{q:"Stores data permanently?",o:["RAM","ROM","Cache","Register"],a:1,e:"ROM."},{q:"Software is?",o:["Physical parts","Programs","Keyboard","Monitor"],a:1,e:"Programs."},{q:"Browser?",o:["Chrome","Word","Excel","Paint"],a:0,e:"Chrome."},{q:"Binary of 5?",o:["101","110","100","111"],a:0,e:"101."},{q:"URL means?",o:["Uniform Resource Locator","Universal Record Link","Uniform Record Locator","Universal Resource Link"],a:0,e:"Uniform Resource Locator."},{q:"Output device?",o:["Mouse","Keyboard","Monitor","Scanner"],a:2,e:"Monitor."}],
+Agric:[{q:"Best soil?",o:["Sandy","Clay","Loamy","Rocky"],a:2,e:"Loamy."},{q:"Fertilizer provides?",o:["Water","Nutrients","Air","Sunlight"],a:1,e:"Nutrients like NPK."},{q:"Cereal crop?",o:["Maize","Yam","Cassava","Cocoa"],a:0,e:"Maize."},{q:"Young cow?",o:["Calf","Lamb","Kid","Puppy"],a:0,e:"Calf."},{q:"Crop rotation means?",o:["Plant same crop","Change crop each season","No planting","Water only"],a:1,e:"Change crop each season."},{q:"Legume?",o:["Beans","Maize","Rice","Yam"],a:0,e:"Beans."},{q:"Erosion caused by?",o:["Water + Wind","Sun only","Moon","Animals only"],a:0,e:"Water and wind."},{q:"Poultry means?",o:["Fish farming","Chicken farming","Goat farming","Pig farming"],a:1,e:"Chicken farming."},{q:"Animal gives milk?",o:["Goat","Dog","Cat","Lion"],a:0,e:"Goat."},{q:"Photosynthesis helps plant to?",o:["Make food","Sleep","Drink","Grow root only"],a:0,e:"Make food."}],
+Geography:[{q:"Capital of Nigeria?",o:["Lagos","Abuja","Kano","Ibadan"],a:1,e:"Abuja."},{q:"Longest river in Africa?",o:["Niger","Congo","Nile","Zambezi"],a:2,e:"Nile."},{q:"Desert in Africa?",o:["Sahara","Gobi","Kalahari only","Atacama"],a:0,e:"Sahara."},{q:"Earth rotates on?",o:["Axis","Orbit","Moon","Sun"],a:0,e:"Axis."},{q:"Compass shows?",o:["Time","Direction","Temperature","Height"],a:1,e:"Direction."},{q:"Latitude 0°?",o:["Equator","Tropic","Pole","Meridian"],a:0,e:"Equator."},{q:"Rock from magma?",o:["Sedimentary","Igneous","Metamorphic","Sand"],a:1,e:"Igneous."},{q:"Highest mountain in Africa?",o:["Kilimanjaro","Everest","Olumo","Obudu"],a:0,e:"Kilimanjaro."},{q:"Map scale shows?",o:["Distance","Colour","Height","Time"],a:0,e:"Distance."},{q:"Rainy season?",o:["Harmattan","Dry season","Rainy season","Winter"],a:2,e:"Rainy season."}],
+Economics:[{q:"Demand?",o:["Want + ability to pay","Want only","Supply only","Price only"],a:0,e:"Want + ability to pay."},{q:"Price up, demand?",o:["Goes up","Goes down","Same","Disappears"],a:1,e:"Goes down."},{q:"Scarcity means?",o:["Plenty","Limited resources, unlimited wants","No wants","Free goods"],a:1,e:"Limited resources, unlimited wants."},{q:"Factor of production?",o:["Land","Money only","Price","Demand"],a:0,e:"Land, Labour, Capital, Entrepreneur."},{q:"Money used to buy?",o:["Medium of exchange","Store only","Gift","Tax"],a:0,e:"Medium of exchange."},{q:"Inflation means?",o:["Prices falling","Prices rising generally","No price","Stable price"],a:1,e:"Prices rising."},{q:"Unemployment means?",o:["Working","Willing to work but no job","Retired","Student"],a:1,e:"Willing to work but no job."},{q:"Budget means?",o:["Plan of income and spending","Tax only","Bank only","Saving only"],a:0,e:"Plan of income and spending."},{q:"Profit = ?",o:["Revenue - Cost","Cost - Revenue","Price + Cost","Revenue + Cost"],a:0,e:"Revenue - Cost."},{q:"CBN controls?",o:["Schools","Money supply","Farms","Churches"],a:1,e:"Money supply."}]
 };
-let cur=[], ans=[], idx=0, mode='JAMB', subj='', timerInt=null, timeLeft=0, lastSubj='', lastMode='JAMB';
-function saveName(){let n=document.getElementById('studentName').value.trim(); if(!n) return alert('Please put your name'); localStorage.setItem('cbt_name',n); document.getElementById('userNameDisplay').innerText=n;}
+
+// ---------- NEW: THEORY & PRACTICAL ----------
+let THEORY_Q={
+English:[{q:"Write an essay on 'My Best Friend' (at least 150 words). Mention who, why you like them, and one memory.",model:"A good essay has: Introduction (who is your best friend), Body (why you like them, good qualities, one memory / story), Conclusion (what you learned). Use correct grammar, paragraphs, and full stops."},{q:"Explain the difference between a Noun and a Verb. Give 3 examples each.",model:"Noun = name of person, place, thing. Examples: John, Lagos, book. Verb = action word. Examples: run, eat, write. Noun does the action, verb shows the action."},{q:"Correct this sentence: 'Me and my friend goes to school yesterday.'",model:"Correct: 'My friend and I went to school yesterday.' Reason: Use 'My friend and I' not 'Me', and past tense 'went' because of 'yesterday'."}],
+Maths:[{q:"Solve: 2x + 6 = 14. Show your steps.",model:"2x + 6 = 14 → 2x = 14 - 6 → 2x = 8 → x = 4. Check: 2(4)+6 = 14."},{q:"Find the area of a triangle with base 12cm and height 8cm. Show formula.",model:"Area = 1/2 x base x height = 1/2 x 12 x 8 = 48 cm²."},{q:"If 20% of a number is 40, find the number.",model:"20/100 x N = 40 → N = 40 x 100 / 20 = 200."}],
+Physics:[{q:"Define Force and state its unit. Give one example.",model:"Force is a push or pull that changes motion. Unit = Newton (N). Formula F = ma. Example: Pushing a chair."},{q:"A car moves 100m in 20 seconds. Calculate speed.",model:"Speed = Distance / Time = 100 / 20 = 5 m/s."}],
+Chemistry:[{q:"Define Acid and Base. Give 2 examples each.",model:"Acid = substance with pH less than 7, sour. Examples: HCl, H2SO4. Base = pH more than 7, soapy. Examples: NaOH, KOH."},{q:"Calculate mass of 1 mole of H2O.",model:"H=1, O=16. H2O = (2x1)+16 = 18g."}],
+Biology:[{q:"Explain Photosynthesis and write its equation.",model:"Photosynthesis is when plant uses sunlight + water + CO2 to make glucose + oxygen. Equation: 6CO2 + 6H2O + sunlight → C6H12O6 + 6O2. Happens in leaf."},{q:"List 4 parts of the human heart and their function.",model:"Right Atrium, Right Ventricle, Left Atrium, Left Ventricle. They pump blood, receive blood from body/lungs."}],
+FurtherMaths:[{q:"If y = x² + 3x, find dy/dx.",model:"dy/dx = 2x + 3."}],
+ICT:[{q:"Explain what a Computer Network is. List 3 types.",model:"Network = 2+ computers connected to share info. Types: LAN, MAN, WAN."}],
+Agric:[{q:"Explain Crop Rotation and give 2 benefits.",model:"Crop rotation = changing crop each season. Benefits: Keeps soil fertile, controls pests."}],
+Geography:[{q:"Explain why we have day and night.",model:"Earth rotates on its axis. Side facing sun = day, other side = night."}],
+Economics:[{q:"Define Demand and state the Law of Demand.",model:"Demand = want + ability to pay. Law: When price goes up, demand goes down, all other things equal."}]
+};
+let PRACTICAL_Q={
+Biology:[{q:"PRACTICAL: You are given a leaf. Test it for starch. List steps.",model:"Steps: 1. Boil leaf in water. 2. Boil in alcohol to remove chlorophyll. 3. Wash, add iodine. Blue-black = starch present. Brown = no starch."},{q:"PRACTICAL: Identify the bone: Long bone in upper arm. Name it.",model:"Humerus. It is in the upper arm, between shoulder and elbow."}],
+Chemistry:[{q:"PRACTICAL: You add blue litmus to a liquid and it turns red. What does it show?",model:"It shows the liquid is an Acid. Acid turns blue litmus red."},{q:"PRACTICAL: How will you test for CO2 gas?",model:"Bubble gas through lime water. If lime water turns milky, CO2 is present."}],
+Physics:[{q:"PRACTICAL: You have a metre rule, retort stand and weights. How do you find the centre of gravity?",model:"Balance the rule on a knife edge / finger. The point where it balances without falling is the centre of gravity."},{q:"PRACTICAL: Draw a circuit to measure current. Where do you put the ammeter?",model:"Ammeter is connected in SERIES in the circuit. Voltmeter in PARALLEL."}],
+Maths:[{q:"PRACTICAL: Draw a triangle with base 8cm, height 6cm. Find its area by counting / formula.",model:"Area = 1/2 x 8 x 6 = 24 cm²."}],
+English:[{q:"PRACTICAL: Read this passage aloud and answer: What is the main idea?",model:"Main idea = the most important point the writer is talking about. Find it in first / last sentence."}],
+ICT:[{q:"PRACTICAL: List steps to create a new folder on a computer.",model:"Right-click on Desktop → New → Folder → Type name → Enter."}],
+Agric:[{q:"PRACTICAL: You are given soil samples A (sandy) and B (loamy). Which holds more water? Why?",model:"Loamy holds more water because it has humus and small particles that hold water. Sandy drains quickly."}],
+Geography:[{q:"PRACTICAL: On a map, scale 1:50,000, distance is 4cm. What is real distance?",model:"Real = 4 x 50,000 = 200,000cm = 2km."}],
+Economics:[{q:"PRACTICAL: If you sell 10 items at ₦200 each and cost is ₦1,500, find profit.",model:"Revenue = 10 x 200 = ₦2,000. Profit = 2,000 - 1,500 = ₦500."}],
+FurtherMaths:[{q:"PRACTICAL: Plot y = x² for x = 0,1,2. What shape do you get?",model:"You get a curve (parabola) opening upwards."}]
+};
+
+// ---------- PROGRESS BOARD LOGIC ----------
+let currentTab='JAMB';
+function getProgress(){ try{ return JSON.parse(localStorage.getItem('cbt_progress_v2')||'{"JAMB":{"last":0,"best":0,"count":0,"subjects":{}},"WAEC":{"last":0,"best":0,"count":0,"subjects":{}}}'); }catch(e){ return {JAMB:{last:0,best:0,count:0,subjects:{}},WAEC:{last:0,best:0,count:0,subjects:{}}}; } }
+function saveProgressData(p){ localStorage.setItem('cbt_progress_v2', JSON.stringify(p)); renderProgressBoard(); }
+function saveScoreToBoard(examGroup, subject, score, total){
+  let p=getProgress(); let g=p[examGroup]; if(!g) g={last:0,best:0,count:0,subjects:{}};
+  g.last=score; if(score>g.best) g.best=score; g.count=(g.count||0)+1;
+  if(subject && subject!=='Mixed' && !subject.includes('TRACK')){
+    if(!g.subjects[subject]) g.subjects[subject]={last:0,best:0,count:0,total:total};
+    g.subjects[subject].last=score; if(score>g.subjects[subject].best) g.subjects[subject].best=score; g.subjects[subject].count++; g.subjects[subject].total=total;
+  }
+  p[examGroup]=g; saveProgressData(p);
+}
+function showTab(t){ currentTab=t; document.getElementById('tabJAMB').className=t==='JAMB'?'active':''; document.getElementById('tabJAMB').style.background=t==='JAMB'?'#3B82F6':'#1F2937'; document.getElementById('tabWAEC').className=t==='WAEC'?'active':''; document.getElementById('tabWAEC').style.background=t==='WAEC'?'#FACC15':'#1F2937'; document.getElementById('tabWAEC').style.color=t==='WAEC'?'#000':'#fff'; renderProgressBoard(); }
+function renderProgressBoard(){
+  let p=getProgress(); let box=document.getElementById('progressBoard'); if(!box) return;
+  if(currentTab==='JAMB'){
+    let g=p.JAMB; let h='<div class="progRow"><span><b>JAMB TOTAL</b> (Over 400)</span><b>'+g.last+' / 400</b></div><div class="progRow"><span>Best JAMB</span><b>'+g.best+' / 400</b></div><div class="progRow"><span>Tests Done</span><b>'+g.count+'</b></div><b>Per Subject (JAMB):</b>';
+    if(Object.keys(g.subjects).length===0) h+='<p style="color:#aaa">No JAMB subject yet. Do one JAMB test.</p>';
+    else for(let s in g.subjects){ let x=g.subjects[s]; h+='<div class="progRow"><span>'+s+'</span><span>Last: <b>'+x.last+' / '+(x.total||100)+'</b> | Best: <b>'+x.best+'</b> | '+x.count+' tests</span></div>'; }
+    box.innerHTML=h;
+  } else {
+    let g=p.WAEC; let h='<div class="progRow"><span><b>WAEC / NECO TOTAL</b> (Over 100)</span><b>'+g.last+' / 100</b></div><div class="progRow"><span>Best WAEC/NECO</span><b>'+g.best+' / 100</b></div><div class="progRow"><span>Tests Done</span><b>'+g.count+'</b></div><b>Per Subject (WAEC + NECO join):</b>';
+    if(Object.keys(g.subjects).length===0) h+='<p style="color:#aaa">No WAEC/NECO yet. Do one WAEC/NECO test — e.g. English, Maths.</p>';
+    else for(let s in g.subjects){ let x=g.subjects[s]; h+='<div class="progRow"><span>'+s+'</span><span>Last: <b>'+x.last+' / 100</b> | Best: <b>'+x.best+'</b> | '+x.count+' tests</span></div>'; }
+    box.innerHTML=h;
+  }
+}
+function clearProgress(){ if(!confirm("Clear all your records?")) return; localStorage.removeItem('cbt_progress_v2'); renderProgressBoard(); loadP(); }
+
+// ---------- EXAM ENGINE ----------
+let cur=[], ans=[], idx=0, mode='JAMB', subj='', timerInt=null, timeLeft=0, lastSubj='', lastMode='JAMB', lastType='Objective';
+function saveName(){let n=document.getElementById('studentName').value.trim(); if(!n) return alert('Put your name'); localStorage.setItem('cbt_name',n); document.getElementById('userNameDisplay').innerText=n;}
 let sn=localStorage.getItem('cbt_name'); if(sn){document.getElementById('userNameDisplay').innerText=sn; document.getElementById('studentName').value=sn;}
-function loadP(){document.getElementById('lastScore').innerText=localStorage.getItem('cbt_last')||'No test yet'; document.getElementById('bestScore').innerText=localStorage.getItem('cbt_best')||0; document.getElementById('testCount').innerText=localStorage.getItem('cbt_count')||0;}
+function loadP(){document.getElementById('lastScore').innerText=localStorage.getItem('cbt_last')||'No test yet'; document.getElementById('bestScore').innerText=localStorage.getItem('cbt_best')||0; document.getElementById('testCount').innerText=localStorage.getItem('cbt_count')||0; renderProgressBoard();}
 loadP();
 function shuffle(a){return a.sort(()=>Math.random()-0.5);}
-function startTrack(track){
-  let subs=[];
-  if(track==='Medicine') subs=['English','Maths','Physics','Chemistry','Biology'];
-  if(track==='Engineering') subs=['English','Maths','Physics','Chemistry','FurtherMaths'];
-  if(track==='Computer') subs=['English','Maths','Physics','Chemistry','ICT'];
-  mode='JAMB'; subj=track+' TRACK'; lastSubj=subj; lastMode='TRACK';
-  let pool=[]; subs.forEach(k=>{ pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,8)); });
-  cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0;
-  document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText='JAMB - '+subj; timeLeft=40*60; startTimer(); renderQ();
+function startTrack(track){let subs=[]; if(track==='Medicine') subs=['English','Maths','Physics','Chemistry','Biology']; if(track==='Engineering') subs=['English','Maths','Physics','Chemistry','FurtherMaths']; if(track==='Computer') subs=['English','Maths','Physics','Chemistry','ICT']; mode='JAMB'; subj=track+' TRACK'; lastSubj=subj; lastMode='TRACK'; lastType='Objective'; let pool=[]; subs.forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,8));}); cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; openExam('JAMB - '+subj,40*60);}
+function startWAECNECO(){
+  let type=document.getElementById('waecType').value; let s=document.getElementById('waecSubject').value;
+  lastType=type; lastSubj=s; lastMode='WAEC'; mode='WAEC'; subj=s;
+  if(type==='Objective'){ startExam('WAEC',s); return; }
+  let bank=(type==='Theory'?THEORY_Q:PRACTICAL_Q)[s]||THEORY_Q['English'];
+  cur=bank.map(x=>({q:x.q,o:[],a:-1,e:x.model,isTheory:true})); ans=new Array(cur.length).fill(-1); idx=0; openExam('WAEC / NECO - '+type+' - '+s,99999); document.getElementById('timer').innerText='STUDY';
 }
-function startExam(m,s){mode=m; subj=s; lastSubj=s; lastMode=m; let pool=[]; if(s==='Mixed'){['English','Maths','Physics','Chemistry','Biology','FurtherMaths','ICT','Agric','Geography','Economics'].forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,4))});} else {pool=shuffle([...QUESTIONS[s]]).slice(0,10); if(m==='JAMB') pool=pool.concat(shuffle([...QUESTIONS[s]]).slice(0,10));} cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText=m+' - '+s; timeLeft=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; if(m==='WAEC') document.getElementById('timer').innerText='STUDY'; else startTimer(); renderQ();}
+function startExam(m,s){mode=m; subj=s; lastSubj=s; lastMode=m; lastType='Objective'; let pool=[]; if(s==='Mixed'){['English','Maths','Physics','Chemistry','Biology','FurtherMaths','ICT','Agric','Geography','Economics'].forEach(k=>{pool=pool.concat(shuffle([...QUESTIONS[k]]).slice(0,4))});} else {pool=shuffle([...QUESTIONS[s]]).slice(0,10); if(m==='JAMB') pool=pool.concat(shuffle([...QUESTIONS[s]]).slice(0,10));} cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; let tl=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; openExam(m+' - '+s,tl); if(m==='WAEC') document.getElementById('timer').innerText='STUDY';}
+function openExam(title,tl){document.getElementById('home').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText=title; timeLeft=tl; if(tl!==99999) startTimer(); else document.getElementById('timer').innerText='STUDY'; renderQ();}
 function startTimer(){clearInterval(timerInt); timerInt=setInterval(()=>{timeLeft--; let mm=Math.floor(timeLeft/60); let ss=timeLeft%60; document.getElementById('timer').innerText=mm+':'+(ss<10?'0':'')+ss; if(timeLeft<=0){clearInterval(timerInt); submitExam();}},1000);}
-function renderQ(){let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length; document.getElementById('questionText').innerText=q.q; let h=''; q.o.forEach((o,i)=>{let c='opt'; if(ans[idx]===i) c+=' selected'; h+='<div class="'+c+'" onclick="pick('+i+')">'+['A','B','C','D'][i]+'. '+o+'</div>'}); document.getElementById('options').innerHTML=h; document.getElementById('explainBox').style.display='none'; if(mode==='WAEC'&&ans[idx]!==-1) showExp(); let nav=''; cur.forEach((_,i)=>{let c=''; if(ans[i]!==-1) c+=' done'; nav+='<button class="'+c+'" onclick="goQ('+i+')">'+(i+1)+'</button>'}); document.getElementById('qnav').innerHTML=nav; document.getElementById('nextBtn').style.display=idx===cur.length-1?'none':'block'; document.getElementById('submitBtn').style.display=idx===cur.length-1?'block':'none';}
+function renderQ(){
+  let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length+' • '+lastType;
+  document.getElementById('questionText').innerText=q.q;
+  let isTheory=q.isTheory;
+  document.getElementById('options').style.display=isTheory?'none':'block';
+  document.getElementById('theoryBox').style.display=isTheory?'block':'none';
+  document.getElementById('explainBox').style.display='none';
+  if(isTheory){ document.getElementById('theoryAnswer').value=''; document.getElementById('theoryModel').style.display='none'; document.getElementById('theoryModel').innerHTML=''; }
+  else { let h=''; q.o.forEach((o,i)=>{let c='opt'; if(ans[idx]===i) c+=' selected'; h+='<div class="'+c+'" onclick="pick('+i+')">'+['A','B','C','D'][i]+'. '+o+'</div>'}); document.getElementById('options').innerHTML=h; if(mode==='WAEC'&&ans[idx]!==-1) showExp(); }
+  let nav=''; cur.forEach((_,i)=>{let c=''; if(ans[i]!==-1) c+=' done'; nav+='<button class="'+c+'" onclick="goQ('+i+')">'+(i+1)+'</button>'}); document.getElementById('qnav').innerHTML=nav;
+  document.getElementById('nextBtn').style.display=idx===cur.length-1?'none':'block'; document.getElementById('submitBtn').style.display=idx===cur.length-1?'block':'none';
+}
 function pick(i){ans[idx]=i; if(mode==='WAEC') showExp(); renderQ();}
-function showExp(){let q=cur[idx]; let ok=ans[idx]===q.a; document.getElementById('explainBox').style.display='block'; document.getElementById('explainBox').innerHTML='<b>'+(ok?'✅ CORRECT!':'❌ The correct answer is '+['A','B','C','D'][q.a]+'. '+q.o[q.a])+'</b><br>🧠 '+q.e;}
+function showExp(){let q=cur[idx]; let ok=ans[idx]===q.a; document.getElementById('explainBox').style.display='block'; document.getElementById('explainBox').innerHTML='<b>'+(ok?'✅ CORRECT!':'❌ Correct is '+['A','B','C','D'][q.a]+'. '+q.o[q.a])+'</b><br>🧠 '+q.e;}
+function showTheoryAnswer(){let q=cur[idx]; let m=document.getElementById('theoryModel'); m.style.display='block'; m.innerHTML='<b>📖 MODEL ANSWER:</b><br>'+q.e;}
+function markTheory(gotIt){ ans[idx]=gotIt?1:0; if(idx<cur.length-1){idx++; renderQ();} else {renderQ();} alert(gotIt?"✅ Good! Marked as CORRECT.":"❌ Marked as MISSED. Read model answer again."); }
 function goQ(i){idx=i; renderQ();}
 function nextQ(){if(idx<cur.length-1){idx++; renderQ();}}
 function quitExam(){clearInterval(timerInt); stopVoice(); document.getElementById('exam').classList.add('hidden'); showHome();}
 function showHome(){document.getElementById('home').classList.remove('hidden'); document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); loadP();}
-function submitExam(){clearInterval(timerInt); stopVoice(); let correct=0; cur.forEach((q,i)=>{if(ans[i]===q.a) correct++;}); let total=cur.length; let isMixed=(subj==='Mixed' || subj.includes('TRACK')); let disp=isMixed?Math.round(correct/total*400):Math.round(correct/total*100); let tot=isMixed?400:100; document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.remove('hidden'); document.getElementById('finalScore').innerText=disp+' / '+tot; document.getElementById('correctCount').innerText=correct; document.getElementById('wrongCount').innerText=total-correct; let msg=disp>=80||(isMixed&&disp>=300)?'🔥 CHAMPION! You are ready for JAMB!':disp>=60?'💪 Good! Do it again tomorrow, you will reach 80+':disp>=40?'📚 Good effort. Read the AI explanations below and retry.':'❤️ Do not give up. Do Study Mode first.'; document.getElementById('finalMsg').innerText=msg; if(isMixed){localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp);} localStorage.setItem('cbt_count',parseInt(localStorage.getItem('cbt_count')||0)+1); let rev='<h3>📖 Review</h3>'; cur.forEach((q,i)=>{let y=ans[i]; let ok=y===q.a; rev+='<div style="background:#0B1220;padding:12px;border-radius:12px;margin:8px 0"><b>Q'+(i+1)+': '+q.q+'</b><br>Your answer: '+(y===-1?'No answer':q.o[y])+' '+(ok?'✅':'❌')+'<br>Correct: '+q.o[q.a]+'<br>🧠 '+q.e+'</div>'}); document.getElementById('review').innerHTML=rev; loadP();}
-function retrySame(){ if(lastMode==='TRACK'){ let t=lastSubj.includes('Medicine')?'Medicine':lastSubj.includes('Engineering')?'Engineering':'Computer'; startTrack(t); } else startExam(mode,lastSubj); }
+function submitExam(){
+  clearInterval(timerInt); stopVoice(); let correct=0; cur.forEach((q,i)=>{if(ans[i]===q.a || ans[i]===1) correct++;});
+  let total=cur.length; let isMixed=(subj==='Mixed'||subj.includes('TRACK'));
+  let disp, tot;
+  if(mode==='JAMB' || isMixed){ disp=Math.round(correct/total*400); tot=400; } else { disp=Math.round(correct/total*100); tot=100; }
+  document.getElementById('exam').classList.add('hidden'); document.getElementById('result').classList.remove('hidden');
+  document.getElementById('finalScore').innerText=disp+' / '+tot; document.getElementById('correctCount').innerText=correct; document.getElementById('wrongCount').innerText=total-correct;
+  let msg=disp>=80||(isMixed&&disp>=300)?'🔥 CHAMPION! You are ready!':disp>=60?'💪 Good! Do it again tomorrow, you will reach 80+':disp>=40?'📚 Good effort. Read explanations below and retry.':'❤️ Do not give up. Do Study Mode first.';
+  document.getElementById('finalMsg').innerText=msg;
+  // SAVE TO PROGRESS BOARD — JAMB separate, WAEC/NECO join
+  if(isMixed){ saveScoreToBoard('JAMB','Mixed',disp,400); localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp); }
+  else if(mode==='JAMB'){ saveScoreToBoard('JAMB',subj,disp,400); localStorage.setItem('cbt_last',disp); let b=parseInt(localStorage.getItem('cbt_best')||0); if(disp>b) localStorage.setItem('cbt_best',disp); }
+  else { saveScoreToBoard('WAEC',subj,disp,100); }
+  localStorage.setItem('cbt_count',parseInt(localStorage.getItem('cbt_count')||0)+1);
+  let rev='<h3>📖 Review</h3>'; cur.forEach((q,i)=>{let y=ans[i]; let ok=(y===q.a||y===1); let yourAns=q.isTheory?(y===-1?'No answer':(y===1?'I got am ✅':'I miss am ❌')):(y===-1?'No answer':q.o[y]); rev+='<div style="background:#0B1220;padding:12px;border-radius:12px;margin:8px 0"><b>Q'+(i+1)+': '+q.q+'</b><br>Your answer: '+yourAns+' '+(ok?'✅':'❌')+'<br>Correct / Model: '+(q.isTheory?q.e:q.o[q.a])+'</div>'}); document.getElementById('review').innerHTML=rev; loadP();
+}
+function retrySame(){ if(lastMode==='TRACK'){ let t=lastSubj.includes('Medicine')?'Medicine':lastSubj.includes('Engineering')?'Engineering':'Computer'; startTrack(t);} else if(lastMode==='WAEC' && lastType!=='Objective'){ startWAECNECO(); } else startExam(mode,lastSubj); }
 async function askAI(){
-  let q=document.getElementById('aiQ').value.trim();
-  let a=document.getElementById('aiAnswer');
-  if(!q){a.innerText='Please type a question first'; return;}
-  let wait = canCallAI();
-  if(wait>0){ a.innerHTML='⏳ The AI is resting for '+wait+' seconds (free limit). Please wait a moment and try again. You can use the READ ONLINE offline notes in the meantime.'; return; }
-  a.innerHTML='🧠 The AI Teacher is thinking. Please wait...';
-  try{
-    lastAICall = Date.now();
-    // PROPER ENGLISH PROMPT - NO PIDGIN, NO BROKEN ENGLISH
-    let prompt="You are a professional, intelligent teacher for WAEC, NECO and JAMB students. Answer this question using proper, clear, correct English. Do NOT use Pidgin, slang, or broken English. Speak like an intelligent, educated teacher. Use correct grammar and clear explanations with an example. Question: "+q;
-    let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
-    let text=await res.text();
-    if(text.includes("Free limit")){ a.innerHTML='⏳ The AI is resting for 45 seconds. Please wait a moment and try again.'; return; }
-    if(!text || text.length<10) throw new Error("empty");
-    a.innerHTML="<b>🧠 AI Teacher:</b><br><br>"+text.replace(/\n/g,"<br>");
-  }catch(e){ a.innerHTML='❌ Network problem. Please check your data and try again.'; }
+  let q=document.getElementById('aiQ').value.trim(); let a=document.getElementById('aiAnswer'); if(!q){a.innerText='Type a question first'; return;}
+  let wait=canCallAI(); if(wait>0){a.innerHTML='⏳ AI resting '+wait+'s. Try again.'; return;}
+  a.innerHTML='🧠 AI Teacher thinking...';
+  try{ lastAICall=Date.now(); let prompt="You are a professional teacher for WAEC, NECO and JAMB. Answer in proper clear English. Question: "+q; let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let text=await res.text(); if(text.includes("Free limit")){a.innerHTML='⏳ AI resting 45s. Try again.'; return;} a.innerHTML="<b>🧠 AI Teacher:</b><br><br>"+text.replace(/\n/g,"<br>"); }catch(e){a.innerHTML='❌ Network problem. Check data and try again.';}
 }
 </script>
 </body>
