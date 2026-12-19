@@ -92,10 +92,10 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 </div>
 <div class="card" style="border:2px solid #F97316">
 <b>📚 WAEC / NECO — Objective + Theory + Practical</b>
-<p style="font-size:13px;color:#ccc">Objective now na AI too — fresh questions every time. Theory & Practical na from bank.</p>
+<p style="font-size:13px;color:#ccc">Everything na AI now — fresh every time, no repeat.</p>
 <label>1. Choose Type:</label>
 <select id="waecType">
-<option value="Objective">✅ Objective — A, B, C, D (Over 100)</option>
+<option value="Objective">✅ Objective — A, B, C, D</option>
 <option value="Theory">✍️ Theory — Write Answer, See Model Answer</option>
 <option value="Practical">🧪 Practical — Practical Questions</option>
 </select>
@@ -104,7 +104,7 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <option value="English">📘 English</option><option value="Maths">📗 Maths</option><option value="Physics">⚡ Physics</option><option value="Chemistry">🧪 Chemistry</option><option value="Biology">🧬 Biology</option><option value="FurtherMaths">📐 Further Maths</option><option value="ICT">💻 ICT</option><option value="Agric">🌾 Agric</option><option value="Geography">🌍 Geography</option><option value="Economics">💰 Economics</option>
 </select>
 <button class="btn orange" onclick="startWAECNECO()">▶️ START WAEC / NECO TEST</button>
-<p style="font-size:12px;color:#aaa">Theory & Practical: Type your answer, click SHOW MODEL ANSWER to mark yourself. E go still save for Dashboard.</p>
+<p style="font-size:12px;color:#aaa">Theory & Practical: Type your answer, click SHOW MODEL ANSWER to mark yourself.</p>
 </div>
 <div class="card">
 <b>🧠 AI Teacher - Ask ANY Question + 🔊 Listen</b>
@@ -117,8 +117,6 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 </div>
 </div>
 </div>
-
-<!-- DASHBOARD PAGE - LOCKED -->
 <div id="dashboard" class="card hidden">
 <h1>📊 My Dashboard</h1>
 <p>All tests you don do — JAMB over 400, WAEC/NECO over 100</p>
@@ -141,7 +139,6 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn green" onclick="showHome()">🏠 BACK HOME</button>
 <button class="btn dark" onclick="clearProgress()">🗑️ CLEAR ALL RECORDS</button>
 </div>
-
 <div id="exam" class="card hidden">
 <div style="display:flex;justify-content:space-between"><span id="examTitle">JAMB</span><span class="timer" id="timer">20:00</span></div>
 <p id="qCount"></p>
@@ -163,7 +160,6 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn gold" id="submitBtn" onclick="submitExam()" style="display:none">✅ SUBMIT & SEE SCORE</button>
 <button class="btn dark" onclick="quitExam()">❌ Quit</button>
 </div>
-
 <div id="result" class="card hidden">
 <h1 style="text-align:center">🎉 Your Result</h1>
 <div style="text-align:center;font-size:55px;font-weight:800;color:#FACC15" id="finalScore">0</div>
@@ -174,13 +170,8 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 <button class="btn gold" onclick="retrySame()">🔁 RETRY SAME</button>
 <button class="btn blue" onclick="openDashboard()">📊 SEE MY DASHBOARD</button>
 </div>
-
 <script>
 let TOPICS_LOCAL={Physics:["Force","Motion","Energy","Electricity","Light","Pressure","Waves","Heat"],Biology:["Photosynthesis","Cell","Bones in Human Body","Heart","Digestive System","DNA","Respiration","Reproduction"],Chemistry:["Acids and Bases","Atomic Structure","Periodic Table","Chemical Bonding","Mole Concept","Electrolysis","Organic Chemistry"],Maths:["Quadratic Equation","Indices","Logarithm","Trigonometry","Probability","Statistics","Geometry"],English:["Nouns","Verbs","Tenses","Comprehension","Lexis","Oral English","Concord"],FurtherMaths:["Differentiation","Integration","Matrices","Complex Numbers","Binomial","Vectors"],ICT:["Computer Networks","CPU","Internet","Binary Numbers","Software","Hardware","Data"],Agric:["Soil","Crop Rotation","Animal Husbandry","Fertilizer","Pests"],Geography:["Rivers","Climate","Rocks","Map Reading","Population"],Economics:["Demand and Supply","Inflation","Money","Scarcity","Budget"]};
-let OFFLINE_LESSONS={"Force":"<b>Force = Mass x Acceleration (F=ma).</b> Unit is Newton (N).","Computer Networks":"<b>LAN = Local Area Network.</b> WAN = Wide Area Network.","Photosynthesis":"<b>Photosynthesis:</b> Plant uses sunlight + water + CO2 to make glucose + oxygen. Happens in leaf."};
-function getOfflineLesson(s,t){if(OFFLINE_LESSONS[t]) return OFFLINE_LESSONS[t]; return "<b>"+t+"</b> is important in "+s+" for WAEC/JAMB. Learn definition, formula and examples.";}
-let lastAICall=0;
-function canCallAI(){let n=Date.now(); if(n-lastAICall<45000) return Math.ceil((45000-(n-lastAICall))/1000); return 0;}
 function speakText(text){if(!text) return; try{window.speechSynthesis.cancel();}catch(e){} let clean=text.replace(/<[^>]*>/g," ").substring(0,4000); let u=new SpeechSynthesisUtterance(clean); u.lang='en-GB'; u.rate=parseFloat(document.getElementById('voiceSpeed')?.value||1); window.speechSynthesis.speak(u);}
 function speakLesson(){if(!currentLessonText) return alert("Read one topic first"); speakText(currentLessonText);}
 function stopVoice(){try{window.speechSynthesis.cancel();}catch(e){}}
@@ -190,12 +181,18 @@ async function aiPickTopic(){
   let box=document.getElementById('lessonBox'); box.style.display='block';
   document.getElementById('congratsBox').style.display='none'; document.getElementById('doneBtn').style.display='none';
   document.getElementById('downloadBtn').style.display='none'; document.getElementById('saveBtn').style.display='none'; document.getElementById('voiceBar').style.display='none'; stopVoice();
-  let list=TOPICS_LOCAL[subj]||["Force"]; let notRead=list.filter(t=>!readHistory.includes(subj+" - "+t)); if(notRead.length===0) notRead=list;
-  let topic=notRead[Math.floor(Math.random()*notRead.length)]; currentReadTopic=topic;
-  let wait=canCallAI();
-  if(wait>0){ let off=getOfflineLesson(subj,topic); currentLessonText=off.replace(/<[^>]*>/g," "); box.innerHTML="<h3>"+subj+" - "+topic+"</h3><p style='color:#FACC15'>⏳ AI resting "+wait+"s. Offline note:</p><hr>"+off; document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex'; return; }
-  box.innerHTML='🤖 AI picked: <b>'+topic+'</b>. Writing note...';
-  try{ lastAICall=Date.now(); let prompt="You are a professional teacher for WAEC, NECO and JAMB. Teach in proper clear English. Subject: "+subj+", Topic: "+topic+". Format: Simple meaning, Key points, Formula if any, 2 Examples, What JAMB asks."; let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let text=await res.text(); if(text.includes("Free limit")){let off=getOfflineLesson(subj,topic); currentLessonText=off; box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+off;} else {currentLessonText=text; box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+text.replace(/\n/g,"<br>");} document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex'; box.scrollIntoView({behavior:'smooth'});}catch(e){let off=getOfflineLesson(subj,topic); currentLessonText=off; box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+off; document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex';}
+  let list=TOPICS_LOCAL[subj]||["Force"];
+  let topic=list[Math.floor(Math.random()*list.length)]; currentReadTopic=topic;
+  box.innerHTML='🤖 AI picked: <b>'+topic+'</b>. Writing fresh note...';
+  try{
+    let seed=Date.now()+Math.floor(Math.random()*1000000);
+    let prompt="You are a professional teacher for WAEC, NECO and JAMB. Teach in proper clear English. Subject: "+subj+", Topic: "+topic+". Make it FRESH and DIFFERENT every time. Seed "+seed+". Format: Simple meaning, Key points, Formula if any, 2 NEW Examples, What JAMB asks.";
+    let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+    let text=await res.text();
+    currentLessonText=text;
+    box.innerHTML="<h3>"+subj+" - "+topic+"</h3><hr>"+text.replace(/\n/g,"<br>");
+    document.getElementById('doneBtn').style.display='block'; document.getElementById('downloadBtn').style.display='block'; document.getElementById('saveBtn').style.display='block'; document.getElementById('voiceBar').style.display='flex'; box.scrollIntoView({behavior:'smooth'});
+  }catch(e){ box.innerHTML='❌ Network slow. <button class="btn gold" onclick="aiPickTopic()">🔁 RETRY - GET FRESH NOTE</button>'; }
 }
 function downloadLesson(){if(!currentLessonText) return; let b=new Blob([currentLessonText],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download="BigShow-"+currentReadSubject+"-"+currentReadTopic+".txt"; a.click();}
 function saveLessonOffline(){if(!currentLessonText) return; let s=JSON.parse(localStorage.getItem('cbt_saved_notes')||'[]'); s.push({subj:currentReadSubject,topic:currentReadTopic,text:currentLessonText,date:new Date().toLocaleDateString()}); localStorage.setItem('cbt_saved_notes',JSON.stringify(s)); loadSavedNotes(); alert("💾 Saved!");}
@@ -206,43 +203,6 @@ loadSavedNotes();
 function doneReading(){stopVoice(); if(!currentReadTopic) return; let f=currentReadSubject+" - "+currentReadTopic; if(!readHistory.includes(f)) readHistory.push(f); document.getElementById('readCount').innerText=readHistory.length; document.getElementById('readList').innerText=readHistory.join(" + "); document.getElementById('doneBtn').style.display='none'; let c=document.getElementById('congratsBox'); c.style.display='block'; document.getElementById('congratsText').innerHTML="You finished <b>"+f+"</b>! You have read <b>"+readHistory.length+" topic(s)</b>";}
 function readMore(){document.getElementById('congratsBox').style.display='none'; aiPickTopic();}
 async function answerQuestionsOnRead(){startExam('WAEC',currentReadSubject);}
-let QUESTIONS={
-English:[{q:"She ___ to school everyday.",o:["go","goes","going","gone"],a:1,e:"He, she, it takes 'goes'."},{q:"Synonym of HAPPY:",o:["Sad","Joyful","Angry","Tired"],a:1,e:"Happy = Joyful."},{q:"Antonym of BRAVE:",o:["Bold","Fearless","Cowardly","Strong"],a:2,e:"Opposite of Brave is Cowardly."},{q:"Correct spelling?",o:["Enviroment","Environment","Envirnment","Environmet"],a:1,e:"Environment."},{q:"He is good ___ Maths.",o:["at","in","on","for"],a:0,e:"We say 'good at'."},{q:"ELATED means:",o:["Sad","Very happy","Angry","Confused"],a:1,e:"Elated = very happy."},{q:"She ___ finished homework.",o:["has","have","had been","is"],a:0,e:"She has finished."},{q:"Which is noun?",o:["Quickly","Happiness","Run","Beautiful"],a:1,e:"Happiness is noun."},{q:"If I ___ you, I would study.",o:["am","was","were","is"],a:2,e:"If I were you."},{q:"JAMB full meaning?",o:["Joint Admissions and Matriculation Board","Joint Admission and Matriculation Board","Joint Admissions Matriculation Board","Joint Admission Matriculation Board"],a:0,e:"Joint Admissions and Matriculation Board."}],
-Maths:[{q:"15% of 200?",o:["20","25","30","35"],a:2,e:"15/100 x 200 = 30."},{q:"2x + 4 = 10, x = ?",o:["2","3","4","6"],a:1,e:"2x=6, x=3."},{q:"Next: 2,4,8,16,...",o:["20","24","32","30"],a:2,e:"Doubles: 32."},{q:"Area triangle base 10 height 6?",o:["30","60","15","45"],a:0,e:"1/2 x 10 x 6 = 30."},{q:"3² + 4² = ?",o:["25","12","7","49"],a:0,e:"9+16=25."},{q:"√144 = ?",o:["11","12","14","16"],a:1,e:"12x12=144."},{q:"0.5 as fraction?",o:["1/2","1/4","1/5","2/3"],a:0,e:"0.5 = 1/2."},{q:"Mean of 2,4,6,8?",o:["4","5","6","20"],a:1,e:"20/4=5."},{q:"x²=49, x=?",o:["6","7","8","9"],a:1,e:"7x7=49."},{q:"If a=5, 2a+3=?",o:["10","13","12","8"],a:1,e:"10+3=13."}],
-Physics:[{q:"Unit of force?",o:["Joule","Watt","Newton","Volt"],a:2,e:"Newton."},{q:"Speed: 100m in 20s?",o:["5 m/s","20 m/s","2000 m/s","2 m/s"],a:0,e:"100/20=5."},{q:"Vector quantity?",o:["Mass","Speed","Velocity","Distance"],a:2,e:"Velocity has direction."},{q:"g = ?",o:["5","10","20","100"],a:1,e:"g=10 m/s²."},{q:"Unit of current?",o:["Volt","Ampere","Ohm","Watt"],a:1,e:"Ampere."},{q:"Light travels in?",o:["Curved","Straight line","Circle","Zigzag"],a:1,e:"Straight line."},{q:"Energy in stretched spring?",o:["Kinetic","Potential","Heat","Chemical"],a:1,e:"Elastic Potential Energy."},{q:"V=12V, R=4Ω, I=?",o:["3A","48A","8A","16A"],a:0,e:"I=V/R=3A."},{q:"Power = ?",o:["Work/Time","Force x Distance","Mass x Velocity","Energy x Time"],a:0,e:"Power = Work/Time."},{q:"Highest frequency colour?",o:["Red","Green","Blue","Violet"],a:3,e:"Violet."}],
-Chemistry:[{q:"Symbol for Sodium?",o:["S","Na","So","N"],a:1,e:"Na."},{q:"pH of neutral?",o:["0","7","14","1"],a:1,e:"Neutral pH is 7."},{q:"H2O is?",o:["Acid","Base","Water","Salt"],a:2,e:"Water."},{q:"Atomic number of Carbon?",o:["4","6","8","12"],a:1,e:"6."},{q:"Gas for photosynthesis?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:1,e:"Carbon dioxide."},{q:"NaCl common name?",o:["Sugar","Salt","Water","Acid"],a:1,e:"Salt."},{q:"Which is acid?",o:["NaOH","HCl","NH3","KOH"],a:1,e:"HCl."},{q:"Electrons in Oxygen (8)?",o:["6","8","16","10"],a:1,e:"8."},{q:"Noble gas?",o:["Oxygen","Helium","Chlorine","Iron"],a:1,e:"Helium."},{q:"Mass of 1 mole H2O?",o:["16g","18g","20g","10g"],a:1,e:"18g."}],
-Biology:[{q:"Powerhouse of cell?",o:["Nucleus","Mitochondria","Ribosome","Vacuole"],a:1,e:"Mitochondria."},{q:"Photosynthesis in?",o:["Root","Leaf","Stem","Flower"],a:1,e:"Leaf."},{q:"Heart chambers?",o:["2","3","4","5"],a:2,e:"4 chambers."},{q:"DNA full meaning?",o:["Deoxyribonucleic Acid","Deoxyribonucleic Atom","Diribonucleic Acid","Deoxyribose Acid"],a:0,e:"Deoxyribonucleic Acid."},{q:"Organ filters blood?",o:["Liver","Kidney","Lung","Heart"],a:1,e:"Kidney."},{q:"Universal donor?",o:["AB","O","A","B"],a:1,e:"O."},{q:"RBC function?",o:["Fight disease","Carry oxygen","Clot blood","Produce hormones"],a:1,e:"Carry oxygen."},{q:"Bone in human arm?",o:["Humerus","Femur","Tibia","Skull"],a:0,e:"Humerus in upper arm."},{q:"Longest bone?",o:["Humerus","Femur","Tibia","Ulna"],a:1,e:"Femur."},{q:"Photosynthesis produces?",o:["CO2+Water","Glucose+Oxygen","Nitrogen+Oxygen","Energy only"],a:1,e:"Glucose + Oxygen."}],
-FurtherMaths:[{q:"If y = x², dy/dx = ?",o:["x","2x","x²","2"],a:1,e:"2x."},{q:"What is 5! ?",o:["20","60","120","25"],a:2,e:"120."},{q:"sin 90° = ?",o:["0","1","-1","0.5"],a:1,e:"1."},{q:"cos 0° = ?",o:["0","1","-1","0.5"],a:1,e:"1."},{q:"Log 100 base 10 = ?",o:["1","2","10","100"],a:1,e:"2."},{q:"i² = ?",o:["1","-1","i","0"],a:1,e:"-1."},{q:"Sum 1+2+...+10 = ?",o:["50","55","45","60"],a:1,e:"55."},{q:"(a+b)² = ?",o:["a²+b²","a²+2ab+b²","a²-2ab+b²","a²+b"],a:1,e:"a²+2ab+b²."},{q:"Det |2 0; 0 3| = ?",o:["5","6","0","1"],a:1,e:"6."},{q:"If A={1,2}, B={2,3}, A∩B = ?",o:["{1}","{2}","{1,2,3}","{}"],a:1,e:"{2}."}],
-ICT:[{q:"CPU means?",o:["Central Processing Unit","Computer Personal Unit","Central Program Unit","Central Power Unit"],a:0,e:"Central Processing Unit."},{q:"Input device?",o:["Monitor","Printer","Keyboard","Speaker"],a:2,e:"Keyboard."},{q:"1KB = ?",o:["1000 bytes","1024 bytes","100 bytes","1024 bits"],a:1,e:"1024 bytes."},{q:"ICT means?",o:["Information and Communication Technology","Internet and Computer Technology","Information Computer Training","Internet Communication Tool"],a:0,e:"Information and Communication Technology."},{q:"Stores data permanently?",o:["RAM","ROM","Cache","Register"],a:1,e:"ROM."},{q:"Software is?",o:["Physical parts","Programs","Keyboard","Monitor"],a:1,e:"Programs."},{q:"Browser?",o:["Chrome","Word","Excel","Paint"],a:0,e:"Chrome."},{q:"Binary of 5?",o:["101","110","100","111"],a:0,e:"101."},{q:"URL means?",o:["Uniform Resource Locator","Universal Record Link","Uniform Record Locator","Universal Resource Link"],a:0,e:"Uniform Resource Locator."},{q:"Output device?",o:["Mouse","Keyboard","Monitor","Scanner"],a:2,e:"Monitor."}],
-Agric:[{q:"Best soil?",o:["Sandy","Clay","Loamy","Rocky"],a:2,e:"Loamy."},{q:"Fertilizer provides?",o:["Water","Nutrients","Air","Sunlight"],a:1,e:"Nutrients like NPK."},{q:"Cereal crop?",o:["Maize","Yam","Cassava","Cocoa"],a:0,e:"Maize."},{q:"Young cow?",o:["Calf","Lamb","Kid","Puppy"],a:0,e:"Calf."},{q:"Crop rotation means?",o:["Plant same crop","Change crop each season","No planting","Water only"],a:1,e:"Change crop each season."},{q:"Legume?",o:["Beans","Maize","Rice","Yam"],a:0,e:"Beans."},{q:"Erosion caused by?",o:["Water + Wind","Sun only","Moon","Animals only"],a:0,e:"Water and wind."},{q:"Poultry means?",o:["Fish farming","Chicken farming","Goat farming","Pig farming"],a:1,e:"Chicken farming."},{q:"Animal gives milk?",o:["Goat","Dog","Cat","Lion"],a:0,e:"Goat."},{q:"Photosynthesis helps plant to?",o:["Make food","Sleep","Drink","Grow root only"],a:0,e:"Make food."}],
-Geography:[{q:"Capital of Nigeria?",o:["Lagos","Abuja","Kano","Ibadan"],a:1,e:"Abuja."},{q:"Longest river in Africa?",o:["Niger","Congo","Nile","Zambezi"],a:2,e:"Nile."},{q:"Desert in Africa?",o:["Sahara","Gobi","Kalahari only","Atacama"],a:0,e:"Sahara."},{q:"Earth rotates on?",o:["Axis","Orbit","Moon","Sun"],a:0,e:"Axis."},{q:"Compass shows?",o:["Time","Direction","Temperature","Height"],a:1,e:"Direction."},{q:"Latitude 0°?",o:["Equator","Tropic","Pole","Meridian"],a:0,e:"Equator."},{q:"Rock from magma?",o:["Sedimentary","Igneous","Metamorphic","Sand"],a:1,e:"Igneous."},{q:"Highest mountain in Africa?",o:["Kilimanjaro","Everest","Olumo","Obudu"],a:0,e:"Kilimanjaro."},{q:"Map scale shows?",o:["Distance","Colour","Height","Time"],a:0,e:"Distance."},{q:"Rainy season?",o:["Harmattan","Dry season","Rainy season","Winter"],a:2,e:"Rainy season."}],
-Economics:[{q:"Demand?",o:["Want + ability to pay","Want only","Supply only","Price only"],a:0,e:"Want + ability to pay."},{q:"Price up, demand?",o:["Goes up","Goes down","Same","Disappears"],a:1,e:"Goes down."},{q:"Scarcity means?",o:["Plenty","Limited resources, unlimited wants","No wants","Free goods"],a:1,e:"Limited resources, unlimited wants."},{q:"Factor of production?",o:["Land","Money only","Price","Demand"],a:0,e:"Land, Labour, Capital, Entrepreneur."},{q:"Money used to buy?",o:["Medium of exchange","Store only","Gift","Tax"],a:0,e:"Medium of exchange."},{q:"Inflation means?",o:["Prices falling","Prices rising generally","No price","Stable price"],a:1,e:"Prices rising."},{q:"Unemployment means?",o:["Working","Willing to work but no job","Retired","Student"],a:1,e:"Willing to work but no job."},{q:"Budget means?",o:["Plan of income and spending","Tax only","Bank only","Saving only"],a:0,e:"Plan of income and spending."},{q:"Profit = ?",o:["Revenue - Cost","Cost - Revenue","Price + Cost","Revenue + Cost"],a:0,e:"Revenue - Cost."},{q:"CBN controls?",o:["Schools","Money supply","Farms","Churches"],a:1,e:"Money supply."}]
-};
-let THEORY_Q={
-English:[{q:"Write an essay on 'My Best Friend' (at least 150 words). Mention who, why you like them, and one memory.",model:"A good essay has: Introduction (who is your best friend), Body (why you like them, good qualities, one memory / story), Conclusion (what you learned). Use correct grammar, paragraphs, and full stops."},{q:"Explain the difference between a Noun and a Verb. Give 3 examples each.",model:"Noun = name of person, place, thing. Examples: John, Lagos, book. Verb = action word. Examples: run, eat, write."},{q:"Correct this sentence: 'Me and my friend goes to school yesterday.'",model:"Correct: 'My friend and I went to school yesterday.' Reason: Use 'My friend and I' not 'Me', and past tense 'went' because of 'yesterday'."}],
-Maths:[{q:"Solve: 2x + 6 = 14. Show your steps.",model:"2x + 6 = 14 → 2x = 14 - 6 → 2x = 8 → x = 4. Check: 2(4)+6 = 14."},{q:"Find the area of a triangle with base 12cm and height 8cm. Show formula.",model:"Area = 1/2 x base x height = 1/2 x 12 x 8 = 48 cm²."},{q:"If 20% of a number is 40, find the number.",model:"20/100 x N = 40 → N = 40 x 100 / 20 = 200."}],
-Physics:[{q:"Define Force and state its unit. Give one example.",model:"Force is a push or pull that changes motion. Unit = Newton (N). Formula F = ma. Example: Pushing a chair."},{q:"A car moves 100m in 20 seconds. Calculate speed.",model:"Speed = Distance / Time = 100 / 20 = 5 m/s."}],
-Chemistry:[{q:"Define Acid and Base. Give 2 examples each.",model:"Acid = substance with pH less than 7, sour. Examples: HCl, H2SO4. Base = pH more than 7, soapy. Examples: NaOH, KOH."},{q:"Calculate mass of 1 mole of H2O.",model:"H=1, O=16. H2O = (2x1)+16 = 18g."}],
-Biology:[{q:"Explain Photosynthesis and write its equation.",model:"Photosynthesis is when plant uses sunlight + water + CO2 to make glucose + oxygen. Equation: 6CO2 + 6H2O + sunlight → C6H12O6 + 6O2. Happens in leaf."},{q:"List 4 parts of the human heart and their function.",model:"Right Atrium, Right Ventricle, Left Atrium, Left Ventricle. They pump blood."}],
-FurtherMaths:[{q:"If y = x² + 3x, find dy/dx.",model:"dy/dx = 2x + 3."}],
-ICT:[{q:"Explain what a Computer Network is. List 3 types.",model:"Network = 2+ computers connected to share info. Types: LAN, MAN, WAN."}],
-Agric:[{q:"Explain Crop Rotation and give 2 benefits.",model:"Crop rotation = changing crop each season. Benefits: Keeps soil fertile, controls pests."}],
-Geography:[{q:"Explain why we have day and night.",model:"Earth rotates on its axis. Side facing sun = day, other side = night."}],
-Economics:[{q:"Define Demand and state the Law of Demand.",model:"Demand = want + ability to pay. Law: When price goes up, demand goes down."}]
-};
-let PRACTICAL_Q={
-Biology:[{q:"PRACTICAL: You are given a leaf. Test it for starch. List steps.",model:"Steps: 1. Boil leaf in water. 2. Boil in alcohol. 3. Wash, add iodine. Blue-black = starch present."},{q:"PRACTICAL: Identify the bone: Long bone in upper arm. Name it.",model:"Humerus. It is in the upper arm."}],
-Chemistry:[{q:"PRACTICAL: You add blue litmus to a liquid and it turns red. What does it show?",model:"It shows the liquid is an Acid. Acid turns blue litmus red."},{q:"PRACTICAL: How will you test for CO2 gas?",model:"Bubble gas through lime water. If lime water turns milky, CO2 is present."}],
-Physics:[{q:"PRACTICAL: You have a metre rule, retort stand and weights. How do you find the centre of gravity?",model:"Balance the rule on a knife edge. The point where it balances is the centre of gravity."},{q:"PRACTICAL: Draw a circuit to measure current. Where do you put the ammeter?",model:"Ammeter in SERIES. Voltmeter in PARALLEL."}],
-Maths:[{q:"PRACTICAL: Draw a triangle with base 8cm, height 6cm. Find its area.",model:"Area = 1/2 x 8 x 6 = 24 cm²."}],
-English:[{q:"PRACTICAL: Read this passage aloud and answer: What is the main idea?",model:"Main idea = most important point. Find it in first / last sentence."}],
-ICT:[{q:"PRACTICAL: List steps to create a new folder.",model:"Right-click on Desktop → New → Folder → Type name → Enter."}],
-Agric:[{q:"PRACTICAL: Soil A (sandy) and B (loamy). Which holds more water? Why?",model:"Loamy holds more water because it has humus."}],
-Geography:[{q:"PRACTICAL: On a map, scale 1:50,000, distance is 4cm. What is real distance?",model:"Real = 4 x 50,000 = 200,000cm = 2km."}],
-Economics:[{q:"PRACTICAL: If you sell 10 items at ₦200 each and cost is ₦1,500, find profit.",model:"Revenue = 2,000. Profit = 2,000 - 1,500 = ₦500."}],
-FurtherMaths:[{q:"PRACTICAL: Plot y = x² for x = 0,1,2. What shape do you get?",model:"You get a curve (parabola) opening upwards."}]
-};
-// DASHBOARD PASSWORD - hidden as hash
 const DASH_HASH = 1320164779;
 function myHash(str){ let h=5381; for(let i=0;i<str.length;i++){ h = ((h*33) ^ str.charCodeAt(i)) >>> 0; } return h; }
 function openDashboard(){
@@ -310,73 +270,99 @@ let sn=localStorage.getItem('cbt_name'); if(sn){document.getElementById('userNam
 function loadP(){document.getElementById('lastScore').innerText=localStorage.getItem('cbt_last')||'No test yet'; document.getElementById('bestScore').innerText=localStorage.getItem('cbt_best')||0; document.getElementById('testCount').innerText=localStorage.getItem('cbt_count')||0; renderProgressBoard();}
 loadP();
 function shuffle(a){return a.sort(()=>Math.random()-0.5);}
-
-// ===== AI QUESTIONS - FRESH EVERY TIME =====
+function dedupeQs(arr){ let s=new Set(); return arr.filter(q=>{ if(!q||!q.q) return false; if(s.has(q.q)) return false; s.add(q.q); return true; }); }
+// ===== AI ONLY - NO FALLBACK, NO REST, NO REPEAT =====
 async function fetchAIQuestions(subject, count, examType){
-  let seed = Math.floor(Math.random()*100000);
-  let prompt = "You are a JAMB/WAEC/NECO exam setter in Nigeria. Create "+count+" NEW, DIFFERENT "+examType+" objective questions for "+subject+" for SS3 students preparing for JAMB/WAEC. Use random topics from the syllabus, use different numbers and examples each time. Seed "+seed+". Return ONLY a JSON array, no other text. Each item must be exactly: {\"q\":\"question text\",\"o\":[\"option A\",\"option B\",\"option C\",\"option D\"],\"a\":0,\"e\":\"short explanation\"} where a is index 0-3 of correct answer. Make questions like real past questions, medium difficulty, clear English.";
-  try{
-    let res = await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
-    let text = await res.text();
-    let start = text.indexOf('[');
-    let end = text.lastIndexOf(']');
-    if(start===-1 || end===-1) return null;
-    let arr = JSON.parse(text.slice(start, end+1));
-    arr = arr.filter(x=>x && x.q && Array.isArray(x.o) && x.o.length===4 && typeof x.a==='number');
-    if(arr.length < 3) return null;
-    return arr.slice(0, count);
-  }catch(e){ return null; }
+  let tries=0;
+  while(tries<4){
+    tries++;
+    let seed=Date.now()+Math.floor(Math.random()*10000000)+tries*7919;
+    let prompt="You are a JAMB/WAEC/NECO exam setter in Nigeria. Create "+count+" BRAND NEW, NEVER-SEEN-BEFORE "+examType+" objective questions for "+subject+" for SS3 students. NEVER repeat common textbook questions. Use random topics from syllabus, different numbers, different names, different examples every time. Seed "+seed+". Return ONLY a JSON array, no other text. Each item must be exactly: {\"q\":\"question text\",\"o\":[\"option A\",\"option B\",\"option C\",\"option D\"],\"a\":0,\"e\":\"short explanation\"} where a is index 0-3 of correct answer. Make questions like real past questions, medium difficulty, clear English.";
+    try{
+      let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+      let text=await res.text();
+      let start=text.indexOf('['); let end=text.lastIndexOf(']');
+      if(start===-1||end===-1) continue;
+      let arr=JSON.parse(text.slice(start,end+1));
+      arr=arr.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&typeof x.a==='number');
+      arr=dedupeQs(arr);
+      if(arr.length>=3) return arr.slice(0,count);
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  return null;
 }
-function fallbackQuestions(s, count){
-  let pool = shuffle([...(QUESTIONS[s]||QUESTIONS['English'])]);
-  while(pool.length < count){ pool = pool.concat(shuffle([...(QUESTIONS[s]||QUESTIONS['English'])])); }
-  return pool.slice(0, count);
+async function fetchAITheory(subject, type, count){
+  let tries=0;
+  while(tries<4){
+    tries++;
+    let seed=Date.now()+Math.floor(Math.random()*10000000)+tries*7919;
+    let prompt="You are a WAEC/NECO examiner in Nigeria. Create "+count+" BRAND NEW, NEVER-SEEN-BEFORE "+type+" questions for "+subject+" for SS3. NEVER repeat old questions. Use random topics, different numbers and scenarios. Seed "+seed+". Return ONLY a JSON array, no other text. Each item: {\"q\":\"question text\",\"e\":\"detailed model answer\"}. Make them like real WAEC/NECO "+type+" questions.";
+    try{
+      let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+      let text=await res.text();
+      let start=text.indexOf('['); let end=text.lastIndexOf(']');
+      if(start===-1||end===-1) continue;
+      let arr=JSON.parse(text.slice(start,end+1));
+      arr=arr.filter(x=>x&&x.q&&x.e);
+      arr=dedupeQs(arr);
+      if(arr.length>=1) return arr.slice(0,count);
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  return null;
 }
-
+function showAIRetry(m,s){
+  document.getElementById('questionText').innerText='❌ Network slow. No old questions. Press RETRY.';
+  document.getElementById('options').innerHTML='<button class="btn gold" onclick="startExam(\''+m+'\',\''+s+'\')">🔁 RETRY - GET FRESH QUESTIONS FROM INTERNET</button>';
+  document.getElementById('qnav').innerHTML=''; document.getElementById('timer').innerText='...';
+}
 async function startTrack(track){
   let subs=[]; if(track==='Medicine') subs=['English','Maths','Physics','Chemistry','Biology']; if(track==='Engineering') subs=['English','Maths','Physics','Chemistry','FurtherMaths']; if(track==='Computer') subs=['English','Maths','Physics','Chemistry','ICT'];
   mode='JAMB'; subj=track+' TRACK'; lastSubj=subj; lastMode='TRACK'; lastType='Objective';
   document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden');
-  document.getElementById('examTitle').innerText='JAMB - '+subj; document.getElementById('questionText').innerText='🤖 AI dey set your Track questions... wait small...'; document.getElementById('options').innerHTML=''; document.getElementById('qCount').innerText='';
+  document.getElementById('examTitle').innerText='JAMB - '+subj; document.getElementById('questionText').innerText='🤖 AI dey set your Track questions from internet... wait small...'; document.getElementById('options').innerHTML=''; document.getElementById('qCount').innerText='';
   let pool=[];
   for(let k of subs){
-    let ai = await fetchAIQuestions(k, 8, 'JAMB');
-    if(ai) pool = pool.concat(ai); else pool = pool.concat(fallbackQuestions(k, 8));
+    let ai=await fetchAIQuestions(k,8,'JAMB');
+    if(!ai){ showAIRetry('JAMB',k); return; }
+    pool=pool.concat(ai);
   }
-  cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0; openExam('JAMB - '+subj,40*60);
+  cur=dedupeQs(shuffle(pool)); ans=new Array(cur.length).fill(-1); idx=0; openExam('JAMB - '+subj,40*60);
 }
 async function startWAECNECO(){
   let type=document.getElementById('waecType').value; let s=document.getElementById('waecSubject').value;
   lastType=type; lastSubj=s; lastMode='WAEC'; mode='WAEC'; subj=s;
   if(type==='Objective'){ await startExam('WAEC',s); return; }
-  let bank=(type==='Theory'?THEORY_Q:PRACTICAL_Q)[s]||THEORY_Q['English'];
-  cur=bank.map(x=>({q:x.q,o:[],a:-1,e:x.model,isTheory:true})); ans=new Array(cur.length).fill(-1); idx=0; openExam('WAEC / NECO - '+type+' - '+s,99999); document.getElementById('timer').innerText='STUDY';
+  document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden');
+  document.getElementById('examTitle').innerText='WAEC / NECO - '+type+' - '+s; document.getElementById('questionText').innerText='🤖 AI dey set fresh '+type+' questions from internet...'; document.getElementById('options').innerHTML=''; document.getElementById('qnav').innerHTML='';
+  let ai=await fetchAITheory(s,type,5);
+  if(!ai){ document.getElementById('questionText').innerText='❌ Network slow. No old questions.'; document.getElementById('options').innerHTML='<button class="btn gold" onclick="startWAECNECO()">🔁 RETRY - GET FRESH '+type+' FROM INTERNET</button>'; return; }
+  cur=ai.map(x=>({q:x.q,o:[],a:-1,e:x.model||x.e,isTheory:true})); ans=new Array(cur.length).fill(-1); idx=0; openExam('WAEC / NECO - '+type+' - '+s,99999); document.getElementById('timer').innerText='STUDY';
 }
 async function startExam(m,s){
   mode=m; subj=s; lastSubj=s; lastMode=m; lastType='Objective';
-  // Show loading screen first so user know AI dey work
   document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden');
-  document.getElementById('examTitle').innerText=m+' - '+s; document.getElementById('timer').innerText='...'; document.getElementById('qCount').innerText='🤖 AI dey set fresh questions...';
-  document.getElementById('questionText').innerText='🤖 AI dey set fresh questions for you... wait 5-10 seconds, no repeat again!';
-  document.getElementById('options').innerHTML='<p style="color:#FACC15">Loading new questions... If network slow, e go use backup questions.</p>'; document.getElementById('qnav').innerHTML=''; document.getElementById('explainBox').style.display='none'; document.getElementById('theoryBox').style.display='none';
-
+  document.getElementById('examTitle').innerText=m+' - '+s; document.getElementById('timer').innerText='...'; document.getElementById('qCount').innerText='🤖 AI dey set fresh questions from internet...';
+  document.getElementById('questionText').innerText='🤖 AI dey set fresh questions for you from internet... wait 5-10 seconds, no repeat again!';
+  document.getElementById('options').innerHTML='<p style="color:#FACC15">Loading new questions from internet...</p>'; document.getElementById('qnav').innerHTML=''; document.getElementById('explainBox').style.display='none'; document.getElementById('theoryBox').style.display='none';
   let pool=[];
   if(s==='Mixed'){
     let subs=['English','Maths','Physics','Chemistry','Biology'];
-    for(let k of subs){ let ai=await fetchAIQuestions(k,8,'JAMB'); if(ai) pool=pool.concat(ai); else pool=pool.concat(fallbackQuestions(k,8)); }
+    for(let k of subs){ let ai=await fetchAIQuestions(k,8,'JAMB'); if(!ai){ showAIRetry(m,s); return; } pool=pool.concat(ai); }
   } else {
-    let count = (m==='JAMB'?20:10);
-    let ai = await fetchAIQuestions(s, count, m);
-    if(ai) pool = ai;
-    else pool = fallbackQuestions(s, count);
+    let count=(m==='JAMB'?20:10);
+    let ai=await fetchAIQuestions(s,count,m);
+    if(!ai){ showAIRetry(m,s); return; }
+    pool=ai;
   }
-  cur=shuffle(pool); ans=new Array(cur.length).fill(-1); idx=0;
+  cur=dedupeQs(shuffle(pool)); ans=new Array(cur.length).fill(-1); idx=0;
   let tl=m==='JAMB'?(s==='Mixed'?40*60:20*60):99999; openExam(m+' - '+s,tl); if(m==='WAEC') document.getElementById('timer').innerText='STUDY';
 }
 function openExam(title,tl){document.getElementById('home').classList.add('hidden'); document.getElementById('dashboard').classList.add('hidden'); document.getElementById('result').classList.add('hidden'); document.getElementById('exam').classList.remove('hidden'); document.getElementById('examTitle').innerText=title; timeLeft=tl; if(tl!==99999) startTimer(); else document.getElementById('timer').innerText='STUDY'; renderQ();}
 function startTimer(){clearInterval(timerInt); timerInt=setInterval(()=>{timeLeft--; let mm=Math.floor(timeLeft/60); let ss=timeLeft%60; document.getElementById('timer').innerText=mm+':'+(ss<10?'0':'')+ss; if(timeLeft<=0){clearInterval(timerInt); submitExam();}},1000);}
 function renderQ(){
-  let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length+' • '+lastType+' • 🤖 AI Set';
+  let q=cur[idx]; document.getElementById('qCount').innerText='Question '+(idx+1)+' of '+cur.length+' • '+lastType+' • 🤖 AI Set From Internet';
   document.getElementById('questionText').innerText=q.q;
   let isTheory=q.isTheory;
   document.getElementById('options').style.display=isTheory?'none':'block';
@@ -414,9 +400,8 @@ function submitExam(){
 function retrySame(){ if(lastMode==='TRACK'){ let t=lastSubj.includes('Medicine')?'Medicine':lastSubj.includes('Engineering')?'Engineering':'Computer'; startTrack(t);} else if(lastMode==='WAEC' && lastType!=='Objective'){ startWAECNECO(); } else startExam(mode,lastSubj); }
 async function askAI(){
   let q=document.getElementById('aiQ').value.trim(); let a=document.getElementById('aiAnswer'); if(!q){a.innerText='Type a question first'; return;}
-  let wait=canCallAI(); if(wait>0){a.innerHTML='⏳ AI resting '+wait+'s. Try again.'; return;}
   a.innerHTML='🧠 AI Teacher thinking...';
-  try{ lastAICall=Date.now(); let prompt="You are a professional teacher for WAEC, NECO and JAMB. Answer in proper clear English. Question: "+q; let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let text=await res.text(); if(text.includes("Free limit")){a.innerHTML='⏳ AI resting 45s. Try again.'; return;} a.innerHTML="<b>🧠 AI Teacher:</b><br><br>"+text.replace(/\n/g,"<br>"); }catch(e){a.innerHTML='❌ Network problem. Check data and try again.';}
+  try{ let seed=Date.now()+Math.floor(Math.random()*1000000); let prompt="You are a professional teacher for WAEC, NECO and JAMB. Answer in proper clear English. Give fresh example. Seed "+seed+". Question: "+q; let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let text=await res.text(); a.innerHTML="<b>🧠 AI Teacher:</b><br><br>"+text.replace(/\n/g,"<br>"); }catch(e){a.innerHTML='❌ Network problem. <button class="btn gold" onclick="askAI()">🔁 RETRY</button>';}
 }
 </script>
 </body>
